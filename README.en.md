@@ -25,6 +25,7 @@ One sidebar entry and one plugin-page config section. Inspect and toggle MCP ser
 | Skills | Scans `.dsh/skills`, `.agents/skills` and custom roots, groups rows by source root with the current project pinned; each skill switches between enabled / manual-only / model-only / off, and can be renamed/moved, duplicated or deleted |
 | Create and edit | A form for name, description, when-to-use and body, with invocation switches and a folder picker for the target root |
 | Import / export | Reads Codex `config.toml`, Claude/Cursor `mcpServers` JSON, or this plugin's own JSON export; export can be copied or downloaded |
+| Form / JSON | The add/edit dialog switches between Form and JSON; paste `{ "mcpServers": { ... } }` or a single server object in JSON, validated on save, and Form fills itself when you switch back |
 | Templates | One-click templates for filesystem, github, fetch, git, sqlite and brave-search in the add-server form |
 | Secrets | env and header values accept `@env:NAME`, which renders `!!js process.env.NAME` so the secret is not stored in the patch file |
 | Preset skills | Skills provided by agent presets are listed read-only because they live inside the installed bundle |

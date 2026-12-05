@@ -25,6 +25,7 @@
 | 技能 | 扫描 `.dsh/skills`、`.agents/skills` 和自定义根，按来源目录分组、当前项目置顶；每个技能四态切换，并支持重命名/移动、复制、删除 |
 | 新建/编辑 | 表单填写名称、描述、何时使用、正文，选择调用方式与创建位置；内置文件夹选择器，可直接跳转、进入子目录 |
 | 导入/导出 | 读取 Codex 的 `config.toml`、Claude/Cursor 的 `mcpServers` JSON，或本插件导出的 JSON；导出可复制、可下载 |
+| 表单 / JSON | 添加或编辑服务器时可在「表单」和「JSON」之间切换；JSON 视图直接粘贴 `{ "mcpServers": { ... } }` 或单个服务器对象，保存前校验，切回表单自动填表 |
 | 模板 | 添加服务器时可选 filesystem、github、fetch、git、sqlite、brave-search，自动填好命令与参数 |
 | 密钥 | env / headers 支持 `@env:变量名`，生成 `!!js process.env.变量名`，密钥不写进 patch 文件 |
 | 预设 | Agent 预设自带的技能以只读方式列出，因为它们位于安装包内 |
