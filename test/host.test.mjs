@@ -25,7 +25,7 @@ const ctx = {
   },
 }
 const plugin = await import(PLUGIN + '?t=' + Date.now())
-plugin.apply(ctx, { dshHome: home, projectRoot: home, skillRoots: [] })
+plugin.apply(ctx, { dshHome: home, agentsHome: join(home, 'agents'), projectRoot: home, skillRoots: [] })
 
 async function call(method, path, body) {
   const req = {
@@ -325,5 +325,52 @@ assert.equal(envrefRow.managed, true)
 assert.equal(envrefRow.config.env.TOKEN, '@env:GITHUB_TOKEN', 'sidecar value wins over the evaluated config')
 loaderEntries = []
 console.log('20 composed row keeps sidecar values ok')
+
+// 21. external rows with unevaluated !!js values still get a readable detail
+loaderEntries = [
+  {
+    id: 'tree-box',
+    options: {
+      id: 'mcp-box',
+      name: '@deepseek-ai/dsh-mcp-client',
+      config: {
+        serverName: 'box',
+        transport: 'streamable-http',
+        url: { __jsExpr: "process.env.BOX_MCP_URL || 'https://mcp.box.simular.ai/mcp'" },
+        headers: { Authorization: { __jsExpr: 'ctx.boxAuth.authorization' } },
+        toolCallTimeoutMs: 180000,
+      },
+    },
+    disabled: false,
+  },
+  {
+    id: 'tree-dynstdio',
+    options: {
+      id: 'mcp-dynstdio',
+      name: '@deepseek-ai/dsh-mcp-client',
+      config: {
+        serverName: 'dynstdio',
+        transport: 'stdio',
+        command: { __jsExpr: "process.env.DEMO_BIN || 'npx'" },
+        args: ['-y', { __jsExpr: 'process.env.DEMO_PKG' }],
+        toolCallTimeoutMs: 60000,
+      },
+    },
+    disabled: false,
+  },
+]
+result = await call('GET', '/mcp-skills/state')
+const boxRow = result.json.mcp.find(row => row.serverName === 'box')
+assert.ok(boxRow, 'external box row present')
+assert.equal(boxRow.managed, false)
+assert.doesNotMatch(boxRow.detail, /\[object Object\]/, 'box detail has no [object Object]')
+assert.match(boxRow.detail, /mcp\.box\.simular\.ai/, 'box detail keeps the url text')
+const dynRow = result.json.mcp.find(row => row.serverName === 'dynstdio')
+assert.ok(dynRow, 'external stdio row present')
+assert.doesNotMatch(dynRow.detail, /\[object Object\]/, 'stdio detail has no [object Object]')
+assert.match(dynRow.detail, /!js process\.env\.DEMO_BIN/, 'unevaluated command shows its expression')
+assert.match(dynRow.detail, /-y/)
+loaderEntries = []
+console.log('21 js expression details ok')
 
 console.log('\nALL HOST TESTS PASSED')

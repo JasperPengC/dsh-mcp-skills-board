@@ -28,7 +28,7 @@ const ctx = {
   },
 }
 const plugin = await import(PLUGIN + '?t=' + Date.now())
-plugin.apply(ctx, { dshHome: home, projectRoot: home, skillRoots: [] })
+plugin.apply(ctx, { dshHome: home, agentsHome: join(home, 'agents'), projectRoot: home, skillRoots: [] })
 
 const req = { method: 'GET', url: '/mcp-skills/state', headers: {}, async *[Symbol.asyncIterator]() {} }
 const res = { statusCode: 0, headers: {}, payload: '', setHeader() {}, end(payload) { this.payload = payload } }
