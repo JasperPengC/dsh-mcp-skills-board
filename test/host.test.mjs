@@ -373,4 +373,27 @@ assert.match(dynRow.detail, /-y/)
 loaderEntries = []
 console.log('21 js expression details ok')
 
+// 22. a host that dropped connection.requestRejection (DSH 0.2.2-rc.2+) still serves the board
+const newHostRoutes = []
+const newHostCtx = {
+  inject(services, cb) { cb({ effect(fn) { fn(); return () => {} }, webServer: { register(def) { newHostRoutes.push(def); return () => {} } } }) },
+  effect(fn) { fn(); return () => {} },
+  get(name) {
+    // The service is composed, but the admission method moved to the webserver.
+    if (name === 'connection') return {}
+    if (name === 'tools') return { schemas: () => [] }
+    if (name === 'loader') return { entries: () => [] }
+    return undefined
+  },
+}
+const newHostPlugin = await import(PLUGIN + '?t=' + Date.now())
+newHostPlugin.apply(newHostCtx, { dshHome: home, agentsHome: join(home, 'agents'), projectRoot: home, skillRoots: [] })
+for (const [method, path] of [['GET', '/mcp-skills/state'], ['GET', '/mcp-skills/browse'], ['POST', '/mcp-skills/action']]) {
+  const req = { method, url: path, headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from('{"action":"mcp-export"}') } }
+  const res = { statusCode: 0, headers: {}, payload: '', setHeader(k, v) { this.headers[k] = v }, end(payload) { this.payload = payload ?? '' } }
+  await newHostRoutes.find(route => route.path === path).handler(req, res)
+  assert.notEqual(res.statusCode, 403, method + ' ' + path + ' must not be fenced off when the host owns admission')
+}
+console.log('22 host without requestRejection ok')
+
 console.log('\nALL HOST TESTS PASSED')

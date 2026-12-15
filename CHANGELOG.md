@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- 修复：在 DSH 0.2.2-rc.2 及以后（`connection.requestRejection` 已被移除）部署上，所有路由都返回 403，界面报「读取失败：this deployment composes no connection service」。现在改为由 webServer 的路由准入（`auth: required`）负责鉴权，插件不再自建拦截
+- 修复：准入检查抛错时不再把整页锁死
+
 ## 0.3.1
 
 - 修复：外部配置的 MCP 服务器（如 box）明细显示 `[object Object]`，现在显示 `!!js` 表达式原文
