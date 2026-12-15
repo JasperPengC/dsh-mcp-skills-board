@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3
+
+- 修复：查看预设技能（如内置的 dsh-doc）时误报「… is not inside a scanned skill root」。预设技能住在安装包内（Windows 下是 `app.asar` 路径），不归任何扫描根所有；现在直接由代理预设注册表提供文档，不再读文件
+- 修复：扫描已发现的磁盘技能（含 bundled 根）即使不在本页组合的根里也能打开
+- 前端改为按行的 id 请求详情，磁盘行与预设行统一
+
 ## 0.3.2
 
 - 修复：在 DSH 0.2.2-rc.2 及以后（`connection.requestRejection` 已被移除）部署上，所有路由都返回 403，界面报「读取失败：this deployment composes no connection service」。现在改为由 webServer 的路由准入（`auth: required`）负责鉴权，插件不再自建拦截

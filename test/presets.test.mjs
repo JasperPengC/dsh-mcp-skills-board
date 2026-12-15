@@ -42,4 +42,23 @@ assert.equal(preset.readOnly, true)
 assert.equal(preset.groupId, 'preset:standard')
 assert.equal(preset.modelInvocable, true)
 assert.ok(payload.groups.some(g => g.id === 'preset:standard' && g.label === '标准模式'))
+// Reading a preset skill answers from the registry, even when its path lives in
+// the installed bundle (on Windows: an app.asar path no scan root covers).
+const readId = preset.id
+const readReq = {
+  method: 'POST',
+  url: '/mcp-skills/action',
+  headers: { 'content-type': 'application/json' },
+  async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ action: 'skill-read', id: readId })) },
+}
+const readRes = { statusCode: 0, headers: {}, payload: '', setHeader() {}, end(p) { this.payload = p ?? '' } }
+await routes.find(r => r.path === '/mcp-skills/action').handler(readReq, readRes)
+const readBody = JSON.parse(readRes.payload)
+assert.equal(readRes.statusCode, 200, JSON.stringify(readBody))
+assert.equal(readBody.skill.name, 'office-docx')
+assert.equal(readBody.skill.readOnly, true)
+assert.equal(readBody.skill.body, '')
+assert.equal(readBody.skill.path, presetSkill.path)
+console.log('preset skill read OK:', readId)
+
 console.log('preset collection OK:', names.join(', '), '| groups:', payload.groups.map(g => g.id).join(', '))
