@@ -115,6 +115,27 @@ dsh plugin --profile desktop add link:/absolute/path/to/dsh-mcp-skills-board
 - **热重载**：profile 没有 `patchReload: live` 时，MCP 改动需要下次启动才生效，页面会提示；
 - **删除范围**：只删除本页添加的服务器，外部声明的行请修改其所在的配置层。
 
+## 常见问题
+
+### 更新或卸载时失败：ERR_PNPM_UNEXPECTED_STORE
+
+如果更新时弹窗报错，大意是：
+
+```text
+[ERR_PNPM_UNEXPECTED_STORE] Unexpected store location
+The dependencies at "…\.dsh\profiles\desktop\node_modules" are currently linked from the store at "C:\Users\…\AppData\Local\pnpm\store\v11".
+pnpm now wants to use the store at "D:\cache\pnpm\store\v11" to link dependencies.
+```
+
+这是 pnpm 发现 profile 的 `node_modules` 是用**另一个 store 目录**装的（常见于换过磁盘、改过 pnpm 的 store 位置，或 pnpm 大版本变了），于是拒绝继续操作。**不是这个插件的问题**：同一个 profile 里任何插件的更新或卸载都会报同样的错，而且失败时旧版本仍可正常使用。
+
+两种修法，选一种：
+
+- **改用新的 store**：完全退出 DSH，删掉 profile 下的 `node_modules`（例如 `D:\DevData\.dsh\profiles\desktop\node_modules`），在该目录执行 `pnpm install`，再启动 DSH 重试更新；
+- **把 store 指回原来那个**：`pnpm config set store-dir "<旧路径>" --global`，在 profile 目录执行 `pnpm store path` 确认输出的就是那个路径，然后重启 DSH 重试。
+
+如果改完没生效，检查优先级更高的层：环境变量 `PNPM_CONFIG_STORE_DIR`，以及 profile 的 `pnpm-workspace.yaml` 里的 `storeDir:`（优先级：命令行 `--store-dir` → 环境变量 → profile 文件 → 全局 pnpm 配置 → 默认位置）。
+
 ## 目录
 
 ```text

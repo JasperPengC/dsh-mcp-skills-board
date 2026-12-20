@@ -115,6 +115,27 @@ Saving rewrites only the managed frontmatter keys (name, description, when-to-us
 - Profiles without `patchReload: live` apply MCP changes on the next launch; the page says so;
 - Removal only applies to servers added from this page.
 
+## Troubleshooting
+
+### Update or removal fails with ERR_PNPM_UNEXPECTED_STORE
+
+If an update fails with a message like:
+
+```text
+[ERR_PNPM_UNEXPECTED_STORE] Unexpected store location
+The dependencies at "…\.dsh\profiles\desktop\node_modules" are currently linked from the store at "C:\Users\…\AppData\Local\pnpm\store\v11".
+pnpm now wants to use the store at "D:\cache\pnpm\store\v11" to link dependencies.
+```
+
+pnpm found that the profile's `node_modules` was linked from a **different store directory** (usual after moving drives, changing pnpm's store location, or a pnpm major upgrade) and refuses to continue. **This is not caused by this plugin**: updating or removing any plugin in that profile fails the same way, and the old version keeps working after the failure.
+
+Pick one fix:
+
+- **Use the new store**: quit DSH, delete `node_modules` under the profile (for example `D:\DevData\.dsh\profiles\desktop\node_modules`), run `pnpm install` in that folder, start DSH and retry the update;
+- **Point pnpm back at the recorded store**: `pnpm config set store-dir "<old path>" --global`, run `pnpm store path` in the profile folder to confirm it prints that exact path, then restart DSH and retry.
+
+If the change does not take effect, check the layers that outrank the global config: the `PNPM_CONFIG_STORE_DIR` environment variable and `storeDir:` in the profile's `pnpm-workspace.yaml` (order: `--store-dir` flag → environment variable → profile file → global pnpm config → default).
+
 ## Structure
 
 ```text
