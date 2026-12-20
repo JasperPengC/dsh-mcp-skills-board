@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- 修复：在服务器弹窗的 JSON 视图里粘贴不生效。表单级的粘贴处理在 JSON 视图也会拦截事件（preventDefault），把内容写进表单值而不是 JSON 文本框；现在只在「表单」视图生效，JSON 文本框自己正常粘贴
+- 修复：粘贴内容带 BOM（Windows 剪贴板常见）时 JSON 解析失败，现在会先去掉 BOM
+
 ## 0.3.3
 
 - 修复：查看预设技能（如内置的 dsh-doc）时误报「… is not inside a scanned skill root」。预设技能住在安装包内（Windows 下是 `app.asar` 路径），不归任何扫描根所有；现在直接由代理预设注册表提供文档，不再读文件
