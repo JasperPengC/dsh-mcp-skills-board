@@ -62,7 +62,11 @@ assert.equal(result.json.mcp[0].managed, true)
 const config = JSON.parse(await readFile(join(home, 'mcp-skills.json'), 'utf8'))
 assert.equal(config.servers.length, 1)
 const mode = (await stat(join(home, 'mcp-skills.json'))).mode & 0o777
-assert.equal(mode, 0o600, 'config permissions')
+if (process.platform === 'win32') {
+  assert.equal(mode & 0o200, 0o200, 'config remains owner-writable on Windows')
+} else {
+  assert.equal(mode, 0o600, 'config permissions')
+}
 let patch = await readFile(patchPath, 'utf8')
 assert.match(patch, /keep-me/)
 assert.match(patch, /# >>> dsh-mcp-skills/)
