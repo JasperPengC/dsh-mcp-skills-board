@@ -36,7 +36,7 @@ Reopen DSH after the command completes. For the DSH Web profile, replace `deskto
 
 ## Supported versions
 
-The versions below refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app version numbers can differ. Checked on December 26, 2026.
+The versions below refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app version numbers can differ. Checked on December 27, 2026.
 
 | DSH runtime | Release channel | Validation |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ The versions below refer to the DSH Harness runtime package `@deepseek-ai/dsh`. 
 | `0.4.0-alpha.3` | npm `alpha` | Isolated-profile UI acceptance passed |
 | `0.4.0-rc.1` | Official macOS / Windows installers, npm `next`, latest GitHub prerelease | Isolated-profile UI acceptance passed on the npm package |
 
-As of December 26, 2026, the official macOS ARM64 and Windows x64 installers, the latest GitHub prerelease, and npm `next` point to `0.4.0-rc.1`. npm `latest` points to `0.3.0-rc.5`, and npm `alpha` points to `0.4.0-alpha.3`. The official installer filenames also identify `rc.1`. UI acceptance in this iteration used the npm runtime package at the same version. The compatibility declaration and per-release test results are listed separately. The `0.2.x` range and `0.4.0-alpha.2` were not retested release by release this round.
+As of December 27, 2026, the official macOS ARM64 and Windows x64 installers, the latest GitHub prerelease, and npm `next` point to `0.4.0-rc.1`. npm `latest` points to `0.3.0-rc.5`, and npm `alpha` points to `0.4.0-alpha.3`. The official installer filenames also identify `rc.1`. UI acceptance in this iteration used the npm runtime package at the same version. The compatibility declaration and per-release test results are listed separately. The `0.2.x` range and `0.4.0-alpha.2` were not retested release by release this round.
 
 The current `@deepseek-ai/dsh` peer range is `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`. Later `0.4` prereleases are not included automatically.
 

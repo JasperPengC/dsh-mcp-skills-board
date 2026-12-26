@@ -36,7 +36,7 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 ## 兼容版本
 
-这里记录的是 DSH Harness 运行时 `@deepseek-ai/dsh` 的版本。桌面应用自己的版本号可能不同。版本信息核对于 2026-12-26。
+这里记录的是 DSH Harness 运行时 `@deepseek-ai/dsh` 的版本。桌面应用自己的版本号可能不同。版本信息核对于 2026-12-27。
 
 | DSH 运行时 | 发布通道 | 验收情况 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 | `0.4.0-alpha.3` | npm `alpha` | 隔离 profile UI 验收通过 |
 | `0.4.0-rc.1` | 官网 macOS / Windows 安装器、npm `next`、GitHub 最新预发布 | npm 包隔离 profile UI 验收通过 |
 
-截至 2026-12-26，官网 macOS ARM64 与 Windows x64 默认安装器、GitHub 最新预发布和 npm `next` 均指向 `0.4.0-rc.1`。npm `latest` 指向 `0.3.0-rc.5`，npm `alpha` 指向 `0.4.0-alpha.3`。本轮核对到官网安装器文件名也标为 `rc.1`，实际隔离 UI 验收使用 npm 上同版本的运行时包。版本声明与逐版本实测分开记录，`0.2.x` 和 `0.4.0-alpha.2` 没有在本轮逐版本重测。
+截至 2026-12-27，官网 macOS ARM64 与 Windows x64 默认安装器、GitHub 最新预发布和 npm `next` 均指向 `0.4.0-rc.1`。npm `latest` 指向 `0.3.0-rc.5`，npm `alpha` 指向 `0.4.0-alpha.3`。本轮核对到官网安装器文件名也标为 `rc.1`，实际隔离 UI 验收使用 npm 上同版本的运行时包。版本声明与逐版本实测分开记录，`0.2.x` 和 `0.4.0-alpha.2` 没有在本轮逐版本重测。
 
 当前 `@deepseek-ai/dsh` peer range 为 `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`。后续 `0.4` prerelease 不会自动纳入。
 
