@@ -3,9 +3,11 @@
 **状态**：迭代 1，本地实现与验收完成  
 **日期**：2026-12-26
 
-## 宿主兼容基线
+## 宿主版本口径与兼容范围
 
-本机 DSH NEXT 运行时为 `0.3.0-rc.3`。此前声明 `>=0.2.0-rc.2 <0.3.0` 按 semver 不包含 `0.3.0-rc.3`，因此 peer range 增加精确的 `0.3.0-rc.3` 分支。当前范围不接受 `0.3.0-rc.2`、`rc.4`、`rc.10` 或稳定版 `0.3.0`。
+截至 2026-12-26，DeepSeek 官方默认安装器、npm `next` 和 GitHub 最新预发布均指向 DSH `0.4.0-rc.1`。npm `latest` 指向 `0.3.0-rc.5`，npm `alpha` 指向 `0.4.0-alpha.3`。本地 Skill 导入流程已在 `0.4.0-rc.1` 隔离 profile 中重新验收，较早的 DSH NEXT `0.3.0-rc.3` 也曾通过隔离 UI 验收。
+
+peer range 保留 `0.2.0-rc.2` 到 `0.3.0` 之前的范围，增加从 `0.3.0-rc.3` 起的 0.3 prerelease 范围，并显式列出 `0.4.0-alpha.2`、`0.4.0-alpha.3` 和 `0.4.0-rc.1`。`alpha.2` 在本轮没有单独重测。声明兼容范围与逐版本实际验收分开记录，见 `docs/specs/dsh-latest-compatibility-readme.md` 和 README。
 
 ## 背景
 

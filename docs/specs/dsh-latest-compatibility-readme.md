@@ -1,0 +1,84 @@
+# DSH 最新兼容声明与 README 更新
+
+**状态** 已实现并验收
+**日期** 2026-12-26
+
+## 目标
+
+- 分开记录 DSH 官网默认安装器、npm 默认标签和 alpha 标签指向的运行时版本。
+- 让插件 peer range 覆盖默认安装器 / npm `latest` 的 `0.3.0-rc.5`、npm `next` 的 `0.4.0-rc.1` 和 npm `alpha` 的 `0.4.0-alpha.3`。
+- 重整中英文 README 的安装、功能、兼容、安全、排障和开发信息，并保持两份说明一致。
+- 在隔离 DSH_HOME 中验证最新 npm `next` 运行时 `0.4.0-rc.1` 的插件加载与 Skill 导入流程，并保留 `0.4.0-alpha.3` 的既有验收记录。
+
+## 版本核对
+
+核对日期为 2026-12-26。
+
+| 来源 | 核对结果 |
+| --- | --- |
+| DeepSeek Harness 官方 GitHub 最新预发布 | `dsh-v0.4.0-rc.1`，发布于 2026-12-26 16:14:27 UTC；没有上传的二进制附件，页面提供 GitHub 自动生成的源码归档 |
+| `@deepseek-ai/dsh@0.4.0-rc.1` | npm 已发布，`next` 标签指向此版本 |
+| DeepSeek Harness GitHub 上一条 alpha release | `0.4.0-alpha.3`，发布于 2026-12-26 16:13:57 UTC |
+| DeepSeek macOS ARM64 与 Windows x64 默认下载地址 | 响应文件名均为 `0.4.0-rc.1`，最后修改时间为 2026-12-26 17:00:53 UTC 和 16:43:48 UTC |
+| npm `latest` | `0.3.0-rc.5` |
+| npm `next` | `0.4.0-rc.1` |
+| npm `alpha` | `0.4.0-alpha.3` |
+| `@deepseek-ai/dsh@0.4.0-rc.1` 的 Node engines | `^24.22.3 || >=26.13.1` |
+
+核对方式为读取 DeepSeek Harness 官方 GitHub Releases API，对两个官网默认下载地址发送 HEAD 请求并读取 `content-disposition` 文件名，再运行 `npm view @deepseek-ai/dsh dist-tags --json` 和 `npm view @deepseek-ai/dsh@0.4.0-rc.1 version engines`。检查时官网默认下载地址已切换到 `0.4.0-rc.1`。GitHub 最新预发布没有上传二进制附件，但同版本 npm 包已发布，因此本轮使用 npm 包完成隔离 profile 验收。
+
+## 兼容声明
+
+`package.json` 的 `@deepseek-ai/dsh` peer range 设置如下。
+
+```text
+>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1
+```
+
+该范围保留之前的 `0.2.x` 声明，接受 `0.3.0-rc.3` 及之后但仍低于 `0.3.0` 的 prerelease，并显式接受 `0.4.0-alpha.2`、`0.4.0-alpha.3` 和 `0.4.0-rc.1`。后续 `0.4` prerelease 不会自动进入声明。
+
+README 把版本声明和实测结果分栏展示。`0.2.x` 范围与 `0.4.0-alpha.2` 没有在本轮逐版本重测。`0.3.0-rc.3`、`0.3.0-rc.5` 和 `0.4.0-alpha.3` 的隔离 UI 验收来自此前本地测试，`0.4.0-rc.1` 在本轮重新实测。
+
+## README 内容
+
+- 双语快速安装命令和兼容版本表。
+- 本地 Skill 导入步骤、文件限制和仅复制 `SKILL.md` 的行为。
+- MCP 与 Skill 配置路径、环境变量引用和 OAuth 支持边界。
+- 常见 profile / pnpm 问题的排查信息，以及测试和开发入口。
+- npm `next` 运行时包的 Node engines 要求，避免把 DSH 包自身的运行要求误认为插件的 Node 要求。
+
+## 验收记录
+
+### 自动化与打包
+
+- `npm test` 通过，host、preset、panel layout 三组测试全部通过。
+- peer range semver 边界检查通过。接受 `0.2.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.5`、`0.4.0-alpha.2`、`0.4.0-alpha.3` 和 `0.4.0-rc.1`，拒绝 `0.3.0-rc.2`、稳定版 `0.3.0`、`0.4.0-alpha.1`、`0.4.0-alpha.4` 和 `0.4.0-rc.2`。
+- `npm pack --dry-run` 通过，打包清单为 17 个文件。
+- `git diff --check` 通过。
+
+### 隔离 UI
+
+- 使用 Node `24.22.3` 在隔离目录安装 `@deepseek-ai/dsh@0.4.0-alpha.3`，`dsh --version` 返回 `0.4.0-alpha.3`。在 `/private/tmp/dsh-alpha3-current/home` 下建立隔离 DSH_HOME，并用 `link:` 把当前工作区插件接入 `web` profile。
+- 独立 Web UI 加载成功，Skill 页初始显示 12 项。
+- 导入 `alpha3-current.md` 的预览显示技能名 `alpha3-acceptance`、目标路径 `/private/tmp/dsh-alpha3-current/home/skills/alpha3-acceptance/SKILL.md` 和 SHA-256 `ef2eae0c8547ac3623c69b23250f42e248c83006e2ba0b76cf6418c0fe40f114`。
+- 打开导入预览后取消，列表仍为 12 项。
+- 再次预览并确认，列表更新为 13 项并显示“Skill 已导入”。落盘文件与源文件均为 184 字节，SHA-256 相同，`cmp` 逐字节比较通过。
+- 浏览器 error/warn 日志为空。
+
+### npm `next` / DSH `0.4.0-rc.1`
+
+- 使用 Node `24.22.3` 在隔离项目安装 `@deepseek-ai/dsh@0.4.0-rc.1`，`dsh --version` 返回 `0.4.0-rc.1`。官方 npm dist-tag 为 `next`。
+- 在 `/private/tmp/dsh-rc1-runtime-audit/home` 建立隔离 DSH_HOME，用 `dsh plugin --profile web add link:<工作区路径>` 接入当前工作区插件。独立 DSH Web UI 成功加载，技能页初始显示 12 项。
+- Plugins 页的插件详情与 `plugins.bundle.config` 配置区正常显示，Skill 面板和导入流程在同一隔离 profile 中可用。
+- 导入 186 字节 BOM/CRLF fixture 时，预览显示名称、描述、目标路径、原文和 SHA-256 `da51dbf5a73159af4d5e9bf8eb9026a2804ad378620fd765b5c36ee65ae13a74`。取消后仍为 12 项，确认后增加至 13 项。
+- 目标文件 `/private/tmp/dsh-rc1-runtime-audit/home/skills/dsh-rc1-acceptance/SKILL.md` 的摘要与源文件一致，`cmp` 字节比较通过。
+- 浏览器 error/warn 日志为空，导入期间无 HTTP 4xx/5xx 响应。插件管理页详情也正常加载，控制台无错误。
+
+验收服务与测试 profile 都位于 `/private/tmp`，没有改动用户 DSH profile，也没有推送分支或发布 npm 包。
+
+## 参考来源
+
+- [DeepSeek Harness `0.4.0-rc.1` 官方发布记录](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1)
+- [官网 macOS ARM64 默认下载地址](https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg)
+- [官网 Windows x64 默认下载地址](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe)
+- [npm 上的 DSH Harness 包](https://www.npmjs.com/package/@deepseek-ai/dsh)

@@ -4,35 +4,77 @@
 
 # dsh-mcp-skills-board
 
-<p><b>DeepSeek Harness 的 MCP 服务器与技能管理面板</b></p>
+<p><b>在 DeepSeek Harness 中管理 MCP 服务器与 Agent Skills</b></p>
 
 [![npm](https://img.shields.io/npm/v/dsh-mcp-skills-board?color=4f7cff&label=npm)](https://www.npmjs.com/package/dsh-mcp-skills-board)
 [![license](https://img.shields.io/badge/license-MIT-4f7cff)](LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-0.2.x%20%2B%200.3.0--rc.3--prerelease-4f7cff)](#安装)
+[![DSH compatibility](https://img.shields.io/badge/DSH-兼容版本表-4f7cff)](#兼容版本)
 [English](README.en.md)
 
 </div>
 
-侧栏一个入口、插件页一个配置区。MCP 服务器的状态与启停、技能的四态切换与新建编辑，都在界面里完成。
+把常用 MCP 配置和技能文件放在一个面板里。查看服务状态、调整技能调用方式、导入本机 `SKILL.md`，也能直接编辑和整理现有内容。
 
-![技能管理](assets/screenshot-skills.png)
+![技能管理面板](assets/screenshot-skills.png)
 
-## 功能
+## 主要功能
 
-| 模块 | 能力 |
-| --- | --- |
-| MCP | 列出组合里所有 `@deepseek-ai/dsh-mcp-client` 行，状态灯、工具数、工具名，逐行启停；支持 stdio 与 streamable-http 的添加、编辑、删除 |
-| 技能 | 扫描 `.dsh/skills`、`.agents/skills` 和自定义根，按来源目录分组、当前项目置顶；每个技能四态切换，并支持重命名/移动、复制、删除 |
-| 新建/编辑 | 表单填写名称、描述、何时使用、正文，选择调用方式与创建位置；内置文件夹选择器，可直接跳转、进入子目录 |
-| 导入 Skill | 选择本机单个 `SKILL.md`，先预览完整原文、目标路径和相对资源提醒，再确认写入可写技能根；不执行内容，也不复制伴随文件 |
-| 导入/导出 | 读取 Codex 的 `config.toml`、Claude/Cursor 的 `mcpServers` JSON，或本插件导出的 JSON；导出可复制、可下载 |
-| 表单 / JSON | 添加或编辑服务器时可在「表单」和「JSON」之间切换；JSON 视图直接粘贴 `{ "mcpServers": { ... } }` 或单个服务器对象，保存前校验，切回表单自动填表 |
-| 模板 | 添加服务器时可选 filesystem、github、fetch、git、sqlite、brave-search，自动填好命令与参数 |
-| 密钥 | env / headers 支持 `@env:变量名`，生成 `!!js process.env.变量名`，密钥不写进 patch 文件 |
-| 预设 | Agent 预设自带的技能以只读方式列出，因为它们位于安装包内 |
-| 边界 | 只改写本插件管理的配置块和技能根内的文件；MCP 删除仅针对本页添加的服务器，需二次确认 |
+- **MCP 服务器** — 添加、编辑、启停和移除 stdio 或 streamable-http 服务。支持表单与 JSON 编辑、Codex TOML 和 MCP JSON 导入，以及常用服务模板。
+- **Agent Skills** — 扫描项目、用户和自定义技能根。可查看、创建、编辑、移动、复制和删除技能，并选择启用、手动调用、模型调用或关闭。
+- **本地 Skill 导入** — 选择一个 `SKILL.md`，预览原文、解析字段和目标路径，再确认写入。
+- **环境变量引用** — 在 env 或 headers 值中使用 `@env:NAME`，由 DSH 从环境变量读取值。
 
-## 界面
+## 快速开始
+
+桌面版可在插件管理页添加 `dsh-mcp-skills-board`。如果使用 CLI 安装，先启动 DSH 一次以初始化 profile，再完全退出 DSH，用安装目录随附的 CLI 执行：
+
+```bash
+dsh plugin --profile desktop add dsh-mcp-skills-board
+```
+
+命令完成后重新打开 DSH。使用 DSH Web profile 时，把 `desktop` 换成 `web`。桌面版 CLI 的初始化与安装步骤见 [DSH 官方说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md)。
+
+## 兼容版本
+
+这里记录的是 DSH Harness 运行时 `@deepseek-ai/dsh` 的版本。桌面应用自己的版本号可能不同。版本信息核对于 2026-12-26。
+
+| DSH 运行时 | 发布通道 | 验收情况 |
+| --- | --- | --- |
+| `0.2.0-rc.2` 至 `<0.3.0` | 既有兼容范围 | 保留声明，本轮未逐个版本重测 |
+| `0.3.0-rc.3` | 此前的 DSH NEXT | 隔离 profile UI 验收通过 |
+| `0.3.0-rc.5` | npm `latest` | 隔离 profile UI 验收通过 |
+| `0.4.0-alpha.2` | npm 早期 `alpha` | 保留在声明中，本轮未单独重测 |
+| `0.4.0-alpha.3` | npm `alpha` | 隔离 profile UI 验收通过 |
+| `0.4.0-rc.1` | 官网 macOS / Windows 安装器、npm `next`、GitHub 最新预发布 | npm 包隔离 profile UI 验收通过 |
+
+截至 2026-12-26，官网 macOS ARM64 与 Windows x64 默认安装器、GitHub 最新预发布和 npm `next` 均指向 `0.4.0-rc.1`。npm `latest` 指向 `0.3.0-rc.5`，npm `alpha` 指向 `0.4.0-alpha.3`。本轮核对到官网安装器文件名也标为 `rc.1`，实际隔离 UI 验收使用 npm 上同版本的运行时包。版本声明与逐版本实测分开记录，`0.2.x` 和 `0.4.0-alpha.2` 没有在本轮逐版本重测。
+
+当前 `@deepseek-ai/dsh` peer range 为 `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`。后续 `0.4` prerelease 不会自动纳入。
+
+`@deepseek-ai/dsh@0.4.0-rc.1` 声明 Node.js `^24.22.3 || >=26.13.1`。本轮隔离验收使用 Node `24.22.3`。
+
+版本来源：[官网桌面下载页](https://www.deepseek.com/download/)、[DSH `0.4.0-rc.1` 发布记录](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 和 [npm 包](https://www.npmjs.com/package/@deepseek-ai/dsh)。
+
+## 使用本地 Skill
+
+1. 打开技能页并选择「导入 Skill」。
+2. 选取 UTF-8 Markdown 文件。文件需包含 `name` 与 `description` frontmatter，大小不超过 512 KiB。
+3. 检查完整原文、技能名称、描述、内容摘要和目标路径。
+4. 选一个可写技能根，再确认导入。
+
+本轮只复制所选的 `SKILL.md`。预览中的 HTML 和脚本按文本展示，导入不会执行文件内容。发现常见相对资源引用时会提示伴随文件不会复制。预览是内容检查界面，导入后的 Skill 仍需用户自行审阅。
+
+![技能详情](assets/screenshot-skill-detail.png)
+
+## 数据与安全
+
+- MCP 定义保存在 `$DSH_HOME/mcp-skills.json`，默认位置为 `~/.dsh/mcp-skills.json`，权限为 `0600`。
+- DSH profile 的 `cordis.patch.yml` 中包含由本插件维护的围栏块。块外内容保持原样，其他来源声明的 MCP 行不会被本插件重写。
+- 技能写入所选技能根，默认是 `~/.dsh/skills`。编辑时会保留未受管的 frontmatter 字段。
+- 直接填写的 env 或 header 值可能出现在本机配置文件中。使用 `@env:NAME` 可把值留在环境变量中。
+- MCP OAuth 当前不受支持。预设技能只读。MCP 配置能否立即生效取决于 profile 的热重载设置。
+
+## 界面预览
 
 ![MCP 服务器](assets/screenshot-mcp.png)
 
@@ -40,121 +82,16 @@
 | --- | --- |
 | ![新建技能](assets/screenshot-skill-create.png) | ![文件夹选择](assets/screenshot-folder-picker.png) |
 
-![技能详情](assets/screenshot-skill-detail.png)
+## 排障
 
-界面组件全部自绘：按钮、输入框、下拉选择、开关、弹窗与提示条都跟随 DSH 主题，不依赖原生控件样式。弹窗按内容自适应高度，常规场景不出现滚动条；文本域随内容自动增高，超长内容只在自己的区域内滚动。`/` 可以快速聚焦搜索框。
+<details>
+<summary>Windows 更新或卸载时报 ERR_PNPM_UNEXPECTED_STORE</summary>
 
-导入只覆盖一个 `SKILL.md`。若文件链接到 `references/`、`assets/` 等相对资源，预览会提醒这些文件不会一起导入。预览能帮助检查来源文件和写入内容，但不是安全审计或安全认证。
+pnpm 发现 profile 的 `node_modules` 与当前 store 目录不一致时会拒绝操作。这会影响该 profile 中的插件管理操作。
 
-## 安装
+先退出 DSH，再核对报错中的旧 store 路径与 `pnpm store path` 输出。可以把 pnpm 的 store 设置还原到旧路径，也可以在确认后清理该 profile 的 `node_modules` 并重新安装依赖。不要在 DSH 运行时删除 profile 目录。
 
-要求 DSH `>= 0.2.0-rc.2 < 0.3.0`，或精确版本 `0.3.0-rc.3`。后者只覆盖本机实际验收的 DSH NEXT 版本，范围写在 `peerDependencies` 中。
-
-```bash
-dsh plugin --profile desktop add dsh-mcp-skills-board
-```
-
-也可以在「插件 → 添加插件」里填写包名，安装后刷新一次页面。
-
-本地开发使用 link 安装：
-
-```bash
-dsh plugin --profile desktop add link:/absolute/path/to/dsh-mcp-skills-board
-```
-
-## 数据位置
-
-- `$DSH_HOME/mcp-skills.json`（默认 `~/.dsh/mcp-skills.json`，权限 0600）：本页管理的 MCP 服务器定义，是这部分配置的唯一事实源；
-- `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中一个带围栏的块，由上面的 JSON 生成：
-
-```yaml
-# >>> dsh-mcp-skills-board (managed — edit MCP servers from Settings → MCP & Skills)
-- insert:
-    - id: "mcp-github"
-      name: "@deepseek-ai/dsh-mcp-client"
-      config:
-        serverName: "github"
-        transport: "stdio"
-        command: "npx"
-        args:
-          - "-y"
-          - "@modelcontextprotocol/server-github"
-        toolCallTimeoutMs: 60000
-        failOnStartupError: false
-      disabled: false
-# <<< dsh-mcp-skills-board
-```
-
-块外的内容保持原样；别处声明的 MCP 行不会被改写，启停只追加一条按 id 定向的 `disabled:` 覆盖。
-
-技能文件写在所选技能根内（默认 `~/.dsh/skills`），一个技能一个目录：
-
-```
-~/.dsh/skills/release-notes/SKILL.md
-```
-
-保存时只重写受管的前置字段（名称、描述、何时使用、两个调用开关）和正文，文件里的其它自定义 frontmatter 键会保留。
-
-## 与 Codex 的对应
-
-| Codex | 本插件 |
-| --- | --- |
-| `config.toml` 的 `[mcp_servers.*]` | `mcp-skills.json` + 生成的 patch 块 |
-| Settings → MCP servers | MCP 服务分页 |
-| Add server 表单 | 添加服务器表单 |
-| `/mcp` 查看连接与工具 | 行状态灯、工具数、详情 |
-| `enabled = false` | 行开关，定义保留 |
-| `startup_timeout_sec` / `tool_timeout_sec` | `toolCallTimeoutMs`；启动超时由 MCP SDK 控制 |
-| `bearer_token_env_var` / `env_http_headers` | 不支持；env 与 headers 明文写入 patch 文件（0600） |
-| `codex mcp login`（OAuth） | 不支持，DSH 的 MCP 客户端没有 OAuth |
-| `[[skills.config]] enabled = false` | 四态选择器，改写两个 frontmatter 键 |
-| 技能位置（repo/user/admin/system） | 磁盘扫描根 + 预设作用域（只读） |
-
-## 已知限制
-
-- **OAuth**：没有实现，需要 OAuth 的远程服务器会被 MCP 桥拒绝，错误显示在行详情里；
-- **敏感信息**：`env` / `headers` 的值默认会写进 `cordis.patch.yml`（0600）。表单里把值写成 `@env:变量名` 就会生成 `!!js process.env.变量名`，密钥留在环境变量里，不落盘；
-- **预设技能只读**：文件在安装包内，没有可写开关；
-- **热重载**：profile 没有 `patchReload: live` 时，MCP 改动需要下次启动才生效，页面会提示；
-- **删除范围**：只删除本页添加的服务器，外部声明的行请修改其所在的配置层。
-
-## 常见问题
-
-### 更新或卸载时失败：ERR_PNPM_UNEXPECTED_STORE
-
-如果更新时弹窗报错，大意是：
-
-```text
-[ERR_PNPM_UNEXPECTED_STORE] Unexpected store location
-The dependencies at "…\.dsh\profiles\desktop\node_modules" are currently linked from the store at "C:\Users\…\AppData\Local\pnpm\store\v11".
-pnpm now wants to use the store at "D:\cache\pnpm\store\v11" to link dependencies.
-```
-
-这是 pnpm 发现 profile 的 `node_modules` 是用**另一个 store 目录**装的（常见于换过磁盘、改过 pnpm 的 store 位置，或 pnpm 大版本变了），于是拒绝继续操作。**不是这个插件的问题**：同一个 profile 里任何插件的更新或卸载都会报同样的错，而且失败时旧版本仍可正常使用。
-
-两种修法，选一种：
-
-- **改用新的 store**：完全退出 DSH，删掉 profile 下的 `node_modules`（例如 `D:\DevData\.dsh\profiles\desktop\node_modules`），在该目录执行 `pnpm install`，再启动 DSH 重试更新；
-- **把 store 指回原来那个**：`pnpm config set store-dir "<旧路径>" --global`，在 profile 目录执行 `pnpm store path` 确认输出的就是那个路径，然后重启 DSH 重试。
-
-如果改完没生效，检查优先级更高的层：环境变量 `PNPM_CONFIG_STORE_DIR`，以及 profile 的 `pnpm-workspace.yaml` 里的 `storeDir:`（优先级：命令行 `--store-dir` → 环境变量 → profile 文件 → 全局 pnpm 配置 → 默认位置）。
-
-## 目录
-
-```text
-package.json                  # dsh.bundle.patch、dsh.client.platform、icon、exports
-cordis.patch.yml              # 插入 id=mcp-skills 一行
-lib/index.js                  # 宿主：state/action/browse 路由、技能扫描与写入、MCP patch 块
-lib/client.js                 # 浏览器：面板、插件页配置区、自绘组件与弹窗
-locale/zh.json                # 插件页展示信息（meta.title / meta.description）
-locale/en.json                # 英文回退
-assets/icon.svg               # 插件列表与详情页图标
-assets/screenshot-*.png       # 本文档使用的界面截图
-assets/social-preview.png     # GitHub 社交预览图（1280×640）
-test/                         # 宿主集成测试
-```
-
-插件页的标题与描述由 `readPluginMeta` 读取：包导出的 `locale/en.json` 与同目录的 `<lang>.json`，缺失字段回退到 `package.json`；图标取清单里的 `icon` 字段。这些子路径需要写进 `exports`，否则 Node 解析不到。
+</details>
 
 ## 开发
 
@@ -162,12 +99,8 @@ test/                         # 宿主集成测试
 npm test
 ```
 
-覆盖 state/action 路由、服务器增删改与启停、技能策略写入、技能新建/读取/保存、目录浏览与越界校验、认证栅栏。
-
-## 社区
-
-本项目在 [LINUX DO](https://linux.do) 社区推广。
+测试覆盖宿主 action、MCP 配置、技能扫描与写入、本地 Skill 导入校验、摘要和冲突处理，以及面板布局。
 
 ## 许可证
 
-MIT。侧栏图标复用了 `@deepseek-ai/dsh-client-ui-primitives`（MIT）中 `IconSkillOutlineRegular` 的路径数据，以便与 DSH 自身的图标粗细一致。
+MIT。侧栏图标复用了 `@deepseek-ai/dsh-client-ui-primitives`（MIT）中 `IconSkillOutlineRegular` 的路径数据。
