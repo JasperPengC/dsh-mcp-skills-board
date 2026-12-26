@@ -52,7 +52,7 @@
     "node": ">=22.19"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.3.0"
+    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.3.0 || 0.3.0-rc.3"
   },
   "dsh": {
     "bundle": {

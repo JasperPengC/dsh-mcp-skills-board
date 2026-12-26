@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/dsh-mcp-skills-board?color=4f7cff&label=npm)](https://www.npmjs.com/package/dsh-mcp-skills-board)
 [![license](https://img.shields.io/badge/license-MIT-4f7cff)](LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.0--rc.2%20%3C0.3.0-4f7cff)](#安装)
+[![dsh](https://img.shields.io/badge/dsh-0.2.x%20%2B%200.3.0--rc.3--prerelease-4f7cff)](#安装)
 [English](README.en.md)
 
 </div>
@@ -24,6 +24,7 @@
 | MCP | 列出组合里所有 `@deepseek-ai/dsh-mcp-client` 行，状态灯、工具数、工具名，逐行启停；支持 stdio 与 streamable-http 的添加、编辑、删除 |
 | 技能 | 扫描 `.dsh/skills`、`.agents/skills` 和自定义根，按来源目录分组、当前项目置顶；每个技能四态切换，并支持重命名/移动、复制、删除 |
 | 新建/编辑 | 表单填写名称、描述、何时使用、正文，选择调用方式与创建位置；内置文件夹选择器，可直接跳转、进入子目录 |
+| 导入 Skill | 选择本机单个 `SKILL.md`，先预览完整原文、目标路径和相对资源提醒，再确认写入可写技能根；不执行内容，也不复制伴随文件 |
 | 导入/导出 | 读取 Codex 的 `config.toml`、Claude/Cursor 的 `mcpServers` JSON，或本插件导出的 JSON；导出可复制、可下载 |
 | 表单 / JSON | 添加或编辑服务器时可在「表单」和「JSON」之间切换；JSON 视图直接粘贴 `{ "mcpServers": { ... } }` 或单个服务器对象，保存前校验，切回表单自动填表 |
 | 模板 | 添加服务器时可选 filesystem、github、fetch、git、sqlite、brave-search，自动填好命令与参数 |
@@ -43,9 +44,11 @@
 
 界面组件全部自绘：按钮、输入框、下拉选择、开关、弹窗与提示条都跟随 DSH 主题，不依赖原生控件样式。弹窗按内容自适应高度，常规场景不出现滚动条；文本域随内容自动增高，超长内容只在自己的区域内滚动。`/` 可以快速聚焦搜索框。
 
+导入只覆盖一个 `SKILL.md`。若文件链接到 `references/`、`assets/` 等相对资源，预览会提醒这些文件不会一起导入。预览能帮助检查来源文件和写入内容，但不是安全审计或安全认证。
+
 ## 安装
 
-要求 DSH `>= 0.2.0-rc.2 < 0.3.0`，范围写在 `peerDependencies` 中，插件管理器的兼容性检查会拦住版本不匹配。
+要求 DSH `>= 0.2.0-rc.2 < 0.3.0`，或精确版本 `0.3.0-rc.3`。后者只覆盖本机实际验收的 DSH NEXT 版本，范围写在 `peerDependencies` 中。
 
 ```bash
 dsh plugin --profile desktop add dsh-mcp-skills-board

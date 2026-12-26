@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/dsh-mcp-skills-board?color=4f7cff&label=npm)](https://www.npmjs.com/package/dsh-mcp-skills-board)
 [![license](https://img.shields.io/badge/license-MIT-4f7cff)](LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.0--rc.2%20%3C0.3.0-4f7cff)](#install)
+[![dsh](https://img.shields.io/badge/dsh-0.2.x%20%2B%200.3.0--rc.3--prerelease-4f7cff)](#install)
 [中文](README.md)
 
 </div>
@@ -24,6 +24,7 @@ One sidebar entry and one plugin-page config section. Inspect and toggle MCP ser
 | MCP servers | Lists every composed `@deepseek-ai/dsh-mcp-client` row with a status light, tool count and tool names; one toggle per row; add, edit and remove stdio or streamable-http servers |
 | Skills | Scans `.dsh/skills`, `.agents/skills` and custom roots, groups rows by source root with the current project pinned; each skill switches between enabled / manual-only / model-only / off, and can be renamed/moved, duplicated or deleted |
 | Create and edit | A form for name, description, when-to-use and body, with invocation switches and a folder picker for the target root |
+| Import a Skill | Choose one local `SKILL.md`, review its full text, destination and relative-resource warning, then confirm writing to a writable skill root; contents are not executed and companion files are not copied |
 | Import / export | Reads Codex `config.toml`, Claude/Cursor `mcpServers` JSON, or this plugin's own JSON export; export can be copied or downloaded |
 | Form / JSON | The add/edit dialog switches between Form and JSON; paste `{ "mcpServers": { ... } }` or a single server object in JSON, validated on save, and Form fills itself when you switch back |
 | Templates | One-click templates for filesystem, github, fetch, git, sqlite and brave-search in the add-server form |
@@ -43,9 +44,11 @@ One sidebar entry and one plugin-page config section. Inspect and toggle MCP ser
 
 Every control is hand-built: buttons, inputs, selects, switches, dialogs and toasts follow the active DSH theme instead of native widget styling. Dialogs size themselves to their content and do not scroll in normal use; text areas grow with their content and scroll only when the content exceeds the field. Press `/` to focus the search box.
 
+Import is limited to one `SKILL.md`. If it links to relative resources such as `references/` or `assets/`, the preview warns that those files will not be copied. The preview helps review the selected source and destination, but it is not a security audit or certification.
+
 ## Install
 
-Requires DSH `>= 0.2.0-rc.2 < 0.3.0`. The range lives in `peerDependencies`, so the plugin manager's compatibility check rejects a mismatch.
+Requires DSH `>= 0.2.0-rc.2 < 0.3.0`, or the exact version `0.3.0-rc.3`. The second entry covers only the DSH NEXT runtime used for local acceptance. The range lives in `peerDependencies`.
 
 ```bash
 dsh plugin --profile desktop add dsh-mcp-skills-board
