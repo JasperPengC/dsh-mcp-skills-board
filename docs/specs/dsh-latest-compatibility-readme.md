@@ -23,6 +23,7 @@
 | npm `latest` | `0.3.0-rc.5` |
 | npm `next` | `0.4.0-rc.1` |
 | npm `alpha` | `0.4.0-alpha.3` |
+| `@deepseek-ai/dsh@0.4.0-alpha.3` 的 Node engines | `^24.22.3 || >=26.13.1` |
 | `@deepseek-ai/dsh@0.4.0-rc.1` 的 Node engines | `^24.22.3 || >=26.13.1` |
 
 核对方式为读取 DeepSeek Harness 官方 GitHub Releases API，对两个官网默认下载地址发送 HEAD 请求并读取 `content-disposition` 文件名，再运行 `npm view @deepseek-ai/dsh dist-tags --json` 和 `npm view @deepseek-ai/dsh@0.4.0-rc.1 version engines`。检查时官网默认下载地址已切换到 `0.4.0-rc.1`。GitHub 最新预发布没有上传二进制附件，但同版本 npm 包已发布，因此本轮使用 npm 包完成隔离 profile 验收。

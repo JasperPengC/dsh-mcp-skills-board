@@ -51,7 +51,9 @@ As of December 27, 2026, the official macOS ARM64 and Windows x64 installers, th
 
 The current `@deepseek-ai/dsh` peer range is `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`. Later `0.4` prereleases are not included automatically.
 
-`@deepseek-ai/dsh@0.4.0-rc.1` declares Node.js `^24.22.3 || >=26.13.1`. The isolated acceptance test in this iteration used Node `24.22.3`.
+`>=0.2.0-rc.2 <0.3.0` retains the existing `0.2.x` compatibility declaration. SemVer does not automatically match `0.3.0` prereleases through that interval, so the supported range beginning at `0.3.0-rc.3` is listed separately.
+
+`@deepseek-ai/dsh@0.4.0-alpha.3` and `0.4.0-rc.1` both declare Node.js `^24.22.3 || >=26.13.1`. The isolated acceptance tests in this iteration used Node `24.22.3`.
 
 Version sources: the [official desktop download page](https://www.deepseek.com/en/download/), the [DSH `0.4.0-rc.1` release](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1), and the [npm package](https://www.npmjs.com/package/@deepseek-ai/dsh).
 

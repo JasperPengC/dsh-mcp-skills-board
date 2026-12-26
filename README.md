@@ -51,7 +51,9 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 当前 `@deepseek-ai/dsh` peer range 为 `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`。后续 `0.4` prerelease 不会自动纳入。
 
-`@deepseek-ai/dsh@0.4.0-rc.1` 声明 Node.js `^24.22.3 || >=26.13.1`。本轮隔离验收使用 Node `24.22.3`。
+`>=0.2.0-rc.2 <0.3.0` 保留既有的 `0.2.x` 兼容声明。SemVer 不会因此自动接受 `0.3.0` 的 prerelease，所以受支持的 `0.3.0-rc.3` 起始版本单独列在 peer range 中。
+
+`@deepseek-ai/dsh@0.4.0-alpha.3` 和 `0.4.0-rc.1` 都声明 Node.js `^24.22.3 || >=26.13.1`。本轮隔离验收使用 Node `24.22.3`。
 
 版本来源：[官网桌面下载页](https://www.deepseek.com/download/)、[DSH `0.4.0-rc.1` 发布记录](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 和 [npm 包](https://www.npmjs.com/package/@deepseek-ai/dsh)。
 
