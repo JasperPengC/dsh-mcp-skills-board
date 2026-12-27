@@ -11,51 +11,61 @@
 [![DSH compatibility](https://img.shields.io/badge/DSH-compatibility%20matrix-4f7cff)](#supported-versions)
 [中文](README.md)
 
+<p><a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#supported-versions">Compatibility</a> · <a href="#screenshots">Screenshots</a> · <a href="#data-and-security">Security</a></p>
+
 </div>
 
-Keep MCP configuration and skill files in one panel. Inspect server status, change skill invocation modes, import a local `SKILL.md`, and edit or organize existing items.
-
-![Skills panel](assets/screenshot-skills.png)
-
-## What it does
-
-- **MCP servers** — Add, edit, toggle, and remove stdio or streamable-http servers. Use Form or JSON, import Codex TOML and MCP JSON, or start from a service template.
-- **Agent Skills** — Scan project, user, and custom roots. View, create, edit, move, copy, and delete skills, then choose enabled, manual-only, model-only, or off.
-- **Local Skill import** — Select one `SKILL.md`, review its source text, parsed fields, and destination, then confirm the write.
-- **Environment references** — Use `@env:NAME` in env or header values so DSH reads the value from the environment.
+A single panel for MCP configuration and local Skill files, from server controls to Skill editing and import.
 
 ## Quick start
 
-In the desktop app, add `dsh-mcp-skills-board` from the plugin manager. To install with the CLI, launch DSH once to initialize its profile, then fully quit DSH and use the CLI bundled with the installation:
+In the DSH desktop plugin manager, search for and install `dsh-mcp-skills-board`. To use the CLI, launch DSH once to initialize its profile, then fully quit DSH and run the CLI bundled with the installation:
 
 ```bash
 dsh plugin --profile desktop add dsh-mcp-skills-board
 ```
 
-Reopen DSH after the command completes. For the DSH Web profile, replace `desktop` with `web`. See the [official DSH instructions](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md) for desktop CLI setup.
+Reopen DSH to use the plugin. For a Web profile, replace `desktop` with `web`. See the [official DSH instructions](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md) for desktop CLI setup.
+
+## Features
+
+- **MCP servers** — Manage stdio and streamable-http servers, edit in Form or JSON, import Codex TOML or MCP JSON, and use service templates.
+- **Agent Skills** — Browse project, user, and custom roots. Create, edit, move, copy, delete, and configure invocation modes.
+- **Local Skill import** — Preview the source, parsed fields, and destination for a `SKILL.md` before writing it.
+- **Environment references** — Set env or header values to `@env:NAME` and let DSH read them from the environment.
+
+![Skills management panel](assets/screenshot-skills.png)
 
 ## Supported versions
 
-The versions below refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app version numbers can differ. Checked on December 27, 2026.
+Versions refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app version numbers can differ. Checked on December 27, 2026.
 
-| DSH runtime | Release channel | Validation |
+| npm tag | Current version |
+| --- | --- |
+| `latest` | `0.3.0-rc.5` |
+| `next` | `0.4.0-rc.1` |
+| `alpha` | `0.4.0-alpha.3` |
+
+The default macOS ARM64 and Windows x64 installers, along with the latest GitHub prerelease, are `0.4.0-rc.1`. Isolated UI acceptance passed on the current latest runtime.
+
+| DSH runtime | Source | Validation |
 | --- | --- | --- |
-| `0.2.0-rc.2` through `<0.3.0` | Existing compatibility range | Declaration retained, not retested release by release this round |
-| `0.3.0-rc.3` | Earlier DSH NEXT build | Isolated-profile UI acceptance passed |
-| `0.3.0-rc.5` | npm `latest` | Isolated-profile UI acceptance passed |
-| `0.4.0-alpha.2` | Earlier npm `alpha` | Declaration retained, not retested separately this round |
-| `0.4.0-alpha.3` | npm `alpha` | Isolated-profile UI acceptance passed |
-| `0.4.0-rc.1` | Official macOS / Windows installers, npm `next`, latest GitHub prerelease | Isolated-profile UI acceptance passed on the npm package |
+| `0.4.0-rc.1` | Official installers, npm `next` | Isolated UI passed |
+| `0.4.0-alpha.3` | npm `alpha` | Isolated UI passed |
+| `0.3.0-rc.5` | npm `latest` | Earlier isolated UI passed |
+| `0.3.0-rc.3` | Earlier DSH NEXT | Earlier isolated UI passed |
+| `0.2.0-rc.2` through `<0.3.0`, `0.4.0-alpha.2` | Retained compatibility declarations | Not retested release by release |
 
-As of December 27, 2026, the official macOS ARM64 and Windows x64 installers, the latest GitHub prerelease, and npm `next` point to `0.4.0-rc.1`. npm `latest` points to `0.3.0-rc.5`, and npm `alpha` points to `0.4.0-alpha.3`. The official installer filenames also identify `rc.1`. UI acceptance in this iteration used the npm runtime package at the same version. The compatibility declaration and per-release test results are listed separately. The `0.2.x` range and `0.4.0-alpha.2` were not retested release by release this round.
+<details>
+<summary>Full peer range, runtime requirements, and sources</summary>
 
-The current `@deepseek-ai/dsh` peer range is `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`. Later `0.4` prereleases are not included automatically.
+The current `@deepseek-ai/dsh` peer range is `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`. Later `0.4` prereleases are not included automatically. SemVer does not match `0.3.0` prereleases through `>=0.2.0-rc.2 <0.3.0`, so the range beginning at `0.3.0-rc.3` is declared separately.
 
-`>=0.2.0-rc.2 <0.3.0` retains the existing `0.2.x` compatibility declaration. SemVer does not automatically match `0.3.0` prereleases through that interval, so the supported range beginning at `0.3.0-rc.3` is listed separately.
-
-`@deepseek-ai/dsh@0.4.0-alpha.3` and `0.4.0-rc.1` both declare Node.js `^24.22.3 || >=26.13.1`. The isolated acceptance tests in this iteration used Node `24.22.3`.
+`@deepseek-ai/dsh@0.4.0-alpha.3` and `0.4.0-rc.1` both declare Node.js `^24.22.3 || >=26.13.1`. The isolated acceptance tests used Node `24.22.3`. The rc.1 UI acceptance used the npm runtime package at the same version.
 
 Version sources: the [official desktop download page](https://www.deepseek.com/en/download/), the [DSH `0.4.0-rc.1` release](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1), and the [npm package](https://www.npmjs.com/package/@deepseek-ai/dsh).
+
+</details>
 
 ## Import a local Skill
 
@@ -66,7 +76,15 @@ Version sources: the [official desktop download page](https://www.deepseek.com/e
 
 Only the selected `SKILL.md` is copied. HTML and scripts appear as text in the preview, and the import does not execute file contents. If common relative resource links are found, the UI warns that companion files will not be copied. Review imported Skills before using them.
 
-![Skill details](assets/screenshot-skill-detail.png)
+## Screenshots
+
+| MCP servers | Skill details |
+| --- | --- |
+| ![MCP server management](assets/screenshot-mcp.png) | ![Skill details and editing](assets/screenshot-skill-detail.png) |
+
+| Create a Skill | Choose a skill root |
+| --- | --- |
+| ![Create a Skill](assets/screenshot-skill-create.png) | ![Skill root picker](assets/screenshot-folder-picker.png) |
 
 ## Data and security
 
@@ -75,14 +93,6 @@ Only the selected `SKILL.md` is copied. HTML and scripts appear as text in the p
 - Skills are saved under the selected root, defaulting to `~/.dsh/skills`. Editing preserves unmanaged frontmatter fields.
 - Direct env or header values can appear in local configuration files. Use `@env:NAME` to keep the value in an environment variable.
 - MCP OAuth is not supported. Preset skills are read-only. Whether MCP changes apply immediately depends on the profile's reload settings.
-
-## Screens
-
-![MCP servers](assets/screenshot-mcp.png)
-
-| New skill | Folder picker |
-| --- | --- |
-| ![New skill](assets/screenshot-skill-create.png) | ![Folder picker](assets/screenshot-folder-picker.png) |
 
 ## Troubleshooting
 

@@ -11,51 +11,61 @@
 [![DSH compatibility](https://img.shields.io/badge/DSH-兼容版本表-4f7cff)](#兼容版本)
 [English](README.en.md)
 
+<p><a href="#快速开始">快速开始</a> · <a href="#主要功能">主要功能</a> · <a href="#兼容版本">兼容版本</a> · <a href="#界面预览">界面预览</a> · <a href="#数据与安全">数据与安全</a></p>
+
 </div>
 
-把常用 MCP 配置和技能文件放在一个面板里。查看服务状态、调整技能调用方式、导入本机 `SKILL.md`，也能直接编辑和整理现有内容。
-
-![技能管理面板](assets/screenshot-skills.png)
-
-## 主要功能
-
-- **MCP 服务器** — 添加、编辑、启停和移除 stdio 或 streamable-http 服务。支持表单与 JSON 编辑、Codex TOML 和 MCP JSON 导入，以及常用服务模板。
-- **Agent Skills** — 扫描项目、用户和自定义技能根。可查看、创建、编辑、移动、复制和删除技能，并选择启用、手动调用、模型调用或关闭。
-- **本地 Skill 导入** — 选择一个 `SKILL.md`，预览原文、解析字段和目标路径，再确认写入。
-- **环境变量引用** — 在 env 或 headers 值中使用 `@env:NAME`，由 DSH 从环境变量读取值。
+在同一面板维护 MCP 配置和本机 Skill 文件，涵盖服务管理、Skill 编辑与导入。
 
 ## 快速开始
 
-桌面版可在插件管理页添加 `dsh-mcp-skills-board`。如果使用 CLI 安装，先启动 DSH 一次以初始化 profile，再完全退出 DSH，用安装目录随附的 CLI 执行：
+在桌面版 DSH 的插件管理页搜索并安装 `dsh-mcp-skills-board`。也可以先启动 DSH 初始化 profile，再完全退出 DSH，使用安装目录随附的 CLI 安装：
 
 ```bash
 dsh plugin --profile desktop add dsh-mcp-skills-board
 ```
 
-命令完成后重新打开 DSH。使用 DSH Web profile 时，把 `desktop` 换成 `web`。桌面版 CLI 的初始化与安装步骤见 [DSH 官方说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md)。
+重新打开 DSH 即可使用。若使用 Web profile，将 `desktop` 替换为 `web`。桌面版 CLI 的初始化与安装步骤见 [DSH 官方说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md)。
+
+## 主要功能
+
+- **MCP 服务器** — 管理 stdio 与 streamable-http 服务，支持表单 / JSON 编辑、Codex TOML / MCP JSON 导入和服务模板。
+- **Agent Skills** — 汇总项目、用户和自定义技能根中的技能，支持创建、编辑、移动、复制、删除和调用方式设置。
+- **本地 Skill 导入** — 预览 `SKILL.md` 原文、解析字段与目标位置，确认后写入。
+- **环境变量引用** — 在 env 或 headers 中填写 `@env:NAME`，由 DSH 从环境变量读取值。
+
+![技能管理面板](assets/screenshot-skills.png)
 
 ## 兼容版本
 
-这里记录的是 DSH Harness 运行时 `@deepseek-ai/dsh` 的版本。桌面应用自己的版本号可能不同。版本信息核对于 2026-12-27。
+版本号指 DSH Harness 运行时 `@deepseek-ai/dsh`，桌面应用版本可能不同。以下信息核对于 2026-12-27。
 
-| DSH 运行时 | 发布通道 | 验收情况 |
+| npm 标签 | 当前指向 |
+| --- | --- |
+| `latest` | `0.3.0-rc.5` |
+| `next` | `0.4.0-rc.1` |
+| `alpha` | `0.4.0-alpha.3` |
+
+官网 macOS ARM64 / Windows x64 默认安装器和 GitHub 最新预发布均为 `0.4.0-rc.1`。当前最新运行时的隔离 UI 验收通过。
+
+| DSH 运行时 | 来源 | 验收 |
 | --- | --- | --- |
-| `0.2.0-rc.2` 至 `<0.3.0` | 既有兼容范围 | 保留声明，本轮未逐个版本重测 |
-| `0.3.0-rc.3` | 此前的 DSH NEXT | 隔离 profile UI 验收通过 |
-| `0.3.0-rc.5` | npm `latest` | 隔离 profile UI 验收通过 |
-| `0.4.0-alpha.2` | npm 早期 `alpha` | 保留在声明中，本轮未单独重测 |
-| `0.4.0-alpha.3` | npm `alpha` | 隔离 profile UI 验收通过 |
-| `0.4.0-rc.1` | 官网 macOS / Windows 安装器、npm `next`、GitHub 最新预发布 | npm 包隔离 profile UI 验收通过 |
+| `0.4.0-rc.1` | 官网安装器、npm `next` | 隔离 UI 通过 |
+| `0.4.0-alpha.3` | npm `alpha` | 隔离 UI 通过 |
+| `0.3.0-rc.5` | npm `latest` | 此前隔离 UI 通过 |
+| `0.3.0-rc.3` | 此前 DSH NEXT | 此前隔离 UI 通过 |
+| `0.2.0-rc.2` 至 `<0.3.0`、`0.4.0-alpha.2` | 保留的兼容声明 | 本轮未逐版本重测 |
 
-截至 2026-12-27，官网 macOS ARM64 与 Windows x64 默认安装器、GitHub 最新预发布和 npm `next` 均指向 `0.4.0-rc.1`。npm `latest` 指向 `0.3.0-rc.5`，npm `alpha` 指向 `0.4.0-alpha.3`。本轮核对到官网安装器文件名也标为 `rc.1`，实际隔离 UI 验收使用 npm 上同版本的运行时包。版本声明与逐版本实测分开记录，`0.2.x` 和 `0.4.0-alpha.2` 没有在本轮逐版本重测。
+<details>
+<summary>查看完整 peer range、运行要求与版本来源</summary>
 
-当前 `@deepseek-ai/dsh` peer range 为 `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`。后续 `0.4` prerelease 不会自动纳入。
+当前 `@deepseek-ai/dsh` peer range 为 `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`。后续 `0.4` prerelease 不会自动纳入。SemVer 不会通过 `>=0.2.0-rc.2 <0.3.0` 自动接受 `0.3.0` prerelease，因此 `0.3.0-rc.3` 起始范围单独声明。
 
-`>=0.2.0-rc.2 <0.3.0` 保留既有的 `0.2.x` 兼容声明。SemVer 不会因此自动接受 `0.3.0` 的 prerelease，所以受支持的 `0.3.0-rc.3` 起始版本单独列在 peer range 中。
-
-`@deepseek-ai/dsh@0.4.0-alpha.3` 和 `0.4.0-rc.1` 都声明 Node.js `^24.22.3 || >=26.13.1`。本轮隔离验收使用 Node `24.22.3`。
+`@deepseek-ai/dsh@0.4.0-alpha.3` 和 `0.4.0-rc.1` 均声明 Node.js `^24.22.3 || >=26.13.1`。本轮隔离验收使用 Node `24.22.3`。rc.1 UI 验收使用 npm 上的同版本运行时包。
 
 版本来源：[官网桌面下载页](https://www.deepseek.com/download/)、[DSH `0.4.0-rc.1` 发布记录](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 和 [npm 包](https://www.npmjs.com/package/@deepseek-ai/dsh)。
+
+</details>
 
 ## 使用本地 Skill
 
@@ -66,7 +76,15 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 本轮只复制所选的 `SKILL.md`。预览中的 HTML 和脚本按文本展示，导入不会执行文件内容。发现常见相对资源引用时会提示伴随文件不会复制。预览是内容检查界面，导入后的 Skill 仍需用户自行审阅。
 
-![技能详情](assets/screenshot-skill-detail.png)
+## 界面预览
+
+| MCP 服务器 | Skill 详情 |
+| --- | --- |
+| ![MCP 服务器管理](assets/screenshot-mcp.png) | ![Skill 详情与编辑](assets/screenshot-skill-detail.png) |
+
+| 新建 Skill | 技能根目录选择 |
+| --- | --- |
+| ![新建 Skill](assets/screenshot-skill-create.png) | ![技能根目录选择器](assets/screenshot-folder-picker.png) |
 
 ## 数据与安全
 
@@ -75,14 +93,6 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 - 技能写入所选技能根，默认是 `~/.dsh/skills`。编辑时会保留未受管的 frontmatter 字段。
 - 直接填写的 env 或 header 值可能出现在本机配置文件中。使用 `@env:NAME` 可把值留在环境变量中。
 - MCP OAuth 当前不受支持。预设技能只读。MCP 配置能否立即生效取决于 profile 的热重载设置。
-
-## 界面预览
-
-![MCP 服务器](assets/screenshot-mcp.png)
-
-| 新建技能 | 文件夹选择 |
-| --- | --- |
-| ![新建技能](assets/screenshot-skill-create.png) | ![文件夹选择](assets/screenshot-folder-picker.png) |
 
 ## 排障
 
