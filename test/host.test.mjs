@@ -1,9 +1,12 @@
-import { mkdtemp, mkdir, writeFile, readFile, stat } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, stat, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 
 const PLUGIN = new URL('../lib/index.js', import.meta.url).href
+const createHashForTest = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
+const packageFile = (path, content) => ({ path, data: Buffer.isBuffer(content) ? content.toString('base64') : Buffer.from(content, 'utf8').toString('base64') })
 const home = await mkdtemp(join(tmpdir(), 'mcp-skills-test-'))
 const profileDir = join(home, 'profiles', 'test')
 await mkdir(profileDir, { recursive: true })
@@ -72,6 +75,23 @@ assert.match(patch, /keep-me/)
 assert.match(patch, /# >>> dsh-mcp-skills/)
 assert.match(patch, /id: "mcp-github"/)
 console.log('2 add ok; patch mode/block ok')
+
+// 2a. Windows-style MCP cwd survives sidecar JSON and YAML patch rendering.
+result = await call('POST', '/mcp-skills/action', {
+  action: 'mcp-save',
+  server: {
+    name: 'windows-cwd', transport: 'stdio', enabled: true, command: 'node', args: [], env: {},
+    cwd: 'C:\\Users\\Alice\\Workspace', url: '', headers: {}, toolCallTimeoutMs: 60000,
+  },
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+const windowsCwdConfig = JSON.parse(await readFile(join(home, 'mcp-skills.json'), 'utf8'))
+assert.equal(windowsCwdConfig.servers.find(server => server.name === 'windows-cwd')?.cwd, 'C:\\Users\\Alice\\Workspace')
+patch = await readFile(patchPath, 'utf8')
+assert.ok(patch.includes('cwd: "C:\\\\Users\\\\Alice\\\\Workspace"'), 'Windows cwd must remain escaped in the YAML patch')
+result = await call('POST', '/mcp-skills/action', { action: 'mcp-remove', id: 'mcp-windows-cwd' })
+assert.equal(result.status, 200)
+console.log('2a Windows-style MCP cwd round-trips through JSON and YAML ok')
 
 // 3. toggle off
 result = await call('POST', '/mcp-skills/action', { action: 'mcp-toggle', id: 'mcp-github', enabled: false })
@@ -266,6 +286,7 @@ args = ["-y", "@example/server"]
 env = { DEMO = "1" }
 enabled = false
 tool_timeout_sec = 45
+cwd = 'C:\\Users\\alice\\codex-workspace'
 
 [mcp_servers.codex_http]
 url = "https://example.com/mcp"
@@ -277,6 +298,8 @@ assert.deepEqual(result.json.importResult.added.sort(), ['codex_demo', 'codex_ht
 patch = await readFile(patchPath, 'utf8')
 assert.match(patch, /transport: "streamable-http"/)
 assert.match(patch, /toolCallTimeoutMs: 45000/)
+const codexConfig = JSON.parse(await readFile(join(home, 'mcp-skills.json'), 'utf8'))
+assert.equal(codexConfig.servers.find(server => server.name === 'codex_demo')?.cwd, 'C:\\Users\\alice\\codex-workspace')
 console.log('17 codex toml import ok')
 
 // 18. export snapshot
@@ -399,5 +422,280 @@ for (const [method, path] of [['GET', '/mcp-skills/state'], ['GET', '/mcp-skills
   assert.notEqual(res.statusCode, 403, method + ' ' + path + ' must not be fenced off when the host owns admission')
 }
 console.log('22 host without requestRejection ok')
+
+// 23. local skill import preview validates without writing
+const importSkill = '\uFEFF---\r\nname: portable-sample\r\ndescription: Imported for testing\r\nlicense: MIT\r\n---\r\n\r\n# Portable sample\r\n\r\nSee [the reference](references/guide.md).\r\n'
+result = await call('POST', '/mcp-skills/action', { action: 'skill-import-preview', content: importSkill })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.skillImportPreview.name, 'portable-sample')
+assert.equal(result.json.skillImportPreview.description, 'Imported for testing')
+assert.equal(result.json.skillImportPreview.byteLength, Buffer.byteLength(importSkill))
+assert.equal(result.json.skillImportPreview.contentHash.length, 64)
+assert.match(result.json.skillImportPreview.warnings.join(' '), /companion files/i)
+const importHash = result.json.skillImportPreview.contentHash
+const importTarget = join(home, 'skills', 'portable-sample', 'SKILL.md')
+const importRootKey = result.json.roots.find(root => root.id === 'user-dsh')?.key
+assert.equal(typeof importRootKey, 'string')
+await assert.rejects(stat(importTarget), { code: 'ENOENT' }, 'preview must not write files')
+console.log('23 skill import preview is read-only and reports dependencies ok')
+
+// UTF-8 byte limits are measured in bytes, including for multi-byte source text.
+const maxImportBytes = 512 * 1024
+const unicodeImportPrefix = '---\nname: unicode-boundary\ndescription: Multi-byte boundary\n---\n'
+const unicodePrefixBytes = Buffer.byteLength(unicodeImportPrefix, 'utf8')
+const unicodeFillBytes = maxImportBytes - unicodePrefixBytes
+const unicodeBoundaryContent = unicodeImportPrefix
+  + '界'.repeat(Math.floor(unicodeFillBytes / Buffer.byteLength('界', 'utf8')))
+  + 'x'.repeat(unicodeFillBytes % Buffer.byteLength('界', 'utf8'))
+assert.equal(Buffer.byteLength(unicodeBoundaryContent, 'utf8'), maxImportBytes)
+result = await call('POST', '/mcp-skills/action', { action: 'skill-import-preview', content: unicodeBoundaryContent })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.skillImportPreview.byteLength, Buffer.byteLength(unicodeBoundaryContent, 'utf8'))
+result = await call('POST', '/mcp-skills/action', { action: 'skill-import-preview', content: `${unicodeBoundaryContent}x` })
+assert.equal(result.status, 409, 'a multi-byte file one byte over the limit must be rejected')
+console.log('23a multi-byte UTF-8 import size boundary is measured in bytes ok')
+
+// 24. skill import revalidates the preview hash and refuses existing targets
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: importRootKey, content: importSkill, contentHash: importHash,
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.importedSkill.name, 'portable-sample')
+assert.equal(result.json.importedSkill.path, importTarget)
+assert.equal(await readFile(importTarget, 'utf8'), importSkill)
+assert.equal(result.json.skills.filter(skill => skill.name === 'portable-sample').length, 1)
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: importRootKey, content: importSkill, contentHash: '0'.repeat(64),
+})
+assert.equal(result.status, 409)
+assert.equal(await readFile(importTarget, 'utf8'), importSkill, 'hash mismatch must preserve the imported file')
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: importRootKey, content: importSkill, contentHash: importHash,
+})
+assert.equal(result.status, 409, 'a duplicate skill must not be overwritten')
+assert.equal(await readFile(importTarget, 'utf8'), importSkill)
+console.log('24 skill import verifies hash, reads back, and refuses overwrite ok')
+
+// Concurrent requests for the same destination leave one complete file and reject the other.
+const raceContentA = importSkill.replace('portable-sample', 'parallel-import').replace('Imported for testing', 'First concurrent import')
+const raceContentB = importSkill.replace('portable-sample', 'parallel-import').replace('Imported for testing', 'Second concurrent import')
+const raceResults = await Promise.all([raceContentA, raceContentB].map(content => call('POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: importRootKey, content, contentHash: createHashForTest(content),
+})))
+assert.equal(raceResults.filter(item => item.status === 200).length, 1, 'one concurrent import must win')
+assert.equal(raceResults.filter(item => item.status === 409).length, 1, 'the competing import must conflict')
+const raceTarget = join(home, 'skills', 'parallel-import', 'SKILL.md')
+const raceWritten = await readFile(raceTarget, 'utf8')
+assert.ok(raceWritten === raceContentA || raceWritten === raceContentB, 'the destination contains one complete source')
+assert.equal(createHashForTest(raceWritten), raceResults.find(item => item.status === 200).json.importedSkill.contentHash)
+console.log('24a concurrent skill imports keep a complete winner without overwrite ok')
+
+// 25. invalid skill imports and read-only roots leave the filesystem unchanged
+for (const invalid of [
+  '',
+  '---\ndescription: Missing name\n---\nBody\n',
+  '---\nname: bad name\ndescription: Invalid name\n---\nBody\n',
+  '---\nname: duplicate-name\nname: duplicate-name\ndescription: Duplicate name\n---\nBody\n',
+  '---\nname: no-description\n---\nBody\n',
+]) {
+  result = await call('POST', '/mcp-skills/action', { action: 'skill-import-preview', content: invalid })
+  assert.equal(result.status, 409, JSON.stringify(result.json))
+}
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: JSON.stringify(['bundled', '/bundled']), content: importSkill, contentHash: importHash,
+})
+assert.equal(result.status, 409)
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: importRootKey, content: importSkill, contentHash: '1'.repeat(64),
+})
+assert.equal(result.status, 409)
+console.log('25 invalid skill imports and read-only roots rejected ok')
+
+// 25a. complete Skill package import preserves companion files and bytes
+const packageFiles = [
+  packageFile('portable-package/SKILL.md', '---\nname: portable-package\ndescription: A complete package\n---\n\n# Package\n\nSee [the guide](references/guide.md).\n'),
+  packageFile('portable-package/scripts/run.sh', '#!/bin/sh\nprintf package\n'),
+  packageFile('portable-package/references/guide.md', '# Guide\n\nKeep this file.\n'),
+  packageFile('portable-package/assets/icon.bin', Buffer.from([0, 1, 2, 255, 128, 64])),
+]
+result = await call('POST', '/mcp-skills/action', { action: 'skill-package-import-preview', files: packageFiles })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.skillPackageImportPreview.name, 'portable-package')
+assert.equal(result.json.skillPackageImportPreview.fileCount, 4)
+assert.equal(result.json.skillPackageImportPreview.files.map(file => file.path).join(','), 'assets/icon.bin,references/guide.md,scripts/run.sh,SKILL.md')
+assert.equal(result.json.skillPackageImportPreview.byteLength, 169)
+assert.equal(result.json.skillPackageImportPreview.contentHash.length, 64)
+const packageHash = result.json.skillPackageImportPreview.contentHash
+const packageRootKey = result.json.roots.find(root => root.id === 'user-dsh')?.key
+const packageTarget = join(home, 'skills', 'portable-package')
+await assert.rejects(stat(join(packageTarget, 'SKILL.md')), { code: 'ENOENT' }, 'package preview must not write files')
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-package-import', rootKey: packageRootKey, files: packageFiles, packageHash,
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.importedSkillPackage.fileCount, 4)
+assert.equal(await readFile(join(packageTarget, 'SKILL.md'), 'utf8'), '---\nname: portable-package\ndescription: A complete package\n---\n\n# Package\n\nSee [the guide](references/guide.md).\n')
+assert.equal(await readFile(join(packageTarget, 'scripts/run.sh'), 'utf8'), '#!/bin/sh\nprintf package\n')
+assert.deepEqual([...await readFile(join(packageTarget, 'assets/icon.bin'))], [0, 1, 2, 255, 128, 64])
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-package-import', rootKey: packageRootKey, files: packageFiles, packageHash: '0'.repeat(64),
+})
+assert.equal(result.status, 409)
+assert.equal(await readFile(join(packageTarget, 'references/guide.md'), 'utf8'), '# Guide\n\nKeep this file.\n')
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-package-import', rootKey: packageRootKey, files: packageFiles, packageHash,
+})
+assert.equal(result.status, 409, 'an existing package must not be overwritten')
+assert.equal(await readFile(join(packageTarget, 'SKILL.md'), 'utf8'), '---\nname: portable-package\ndescription: A complete package\n---\n\n# Package\n\nSee [the guide](references/guide.md).\n')
+assert.deepEqual([...await readFile(join(packageTarget, 'assets/icon.bin'))], [0, 1, 2, 255, 128, 64])
+const emptyConflictFiles = [packageFile('portable-package-empty/SKILL.md', '---\nname: portable-package-empty\ndescription: Empty destination conflict\n---\n')]
+const emptyConflictTarget = join(home, 'skills', 'portable-package-empty')
+await mkdir(emptyConflictTarget)
+result = await call('POST', '/mcp-skills/action', { action: 'skill-package-import-preview', files: emptyConflictFiles })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-package-import', rootKey: packageRootKey, files: emptyConflictFiles,
+  packageHash: result.json.skillPackageImportPreview.contentHash,
+})
+assert.equal(result.status, 409, 'an existing empty package directory must not be replaced')
+assert.deepEqual(await readdir(emptyConflictTarget), [])
+for (const invalidFiles of [
+  [packageFile('portable-package/SKILL.md', packageFiles[0].data), packageFile('../outside.txt', 'no')],
+  [packageFiles[0], packageFile('portable-package/SKILL.md', 'duplicate')],
+  [packageFile('portable-package/other.md', '---\nname: other\ndescription: Other\n---\n')],
+  [packageFile('portable-package/extra/SKILL.md', '---\nname: nested\ndescription: Nested\n---\n')],
+]) {
+  result = await call('POST', '/mcp-skills/action', { action: 'skill-package-import-preview', files: invalidFiles })
+  assert.equal(result.status, 409, JSON.stringify(result.json))
+}
+console.log('25a complete Skill package import preserves companion files and rejects unsafe packages ok')
+
+// 25b. Directory-style Skill lifecycle keeps the complete package intact.
+const lifecycleContent = '---\nname: lifecycle-package\ndescription: Lifecycle package\n---\n\n# Lifecycle\n'
+const lifecycleFiles = [
+  packageFile('lifecycle-package/SKILL.md', lifecycleContent),
+  packageFile('lifecycle-package/references/guide.md', '# Guide\n'),
+  packageFile('lifecycle-package/scripts/run.sh', '#!/bin/sh\nprintf lifecycle\n'),
+]
+result = await call('POST', '/mcp-skills/action', { action: 'skill-package-import-preview', files: lifecycleFiles })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+const lifecycleHash = result.json.skillPackageImportPreview.contentHash
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-package-import', rootKey: packageRootKey, files: lifecycleFiles, packageHash: lifecycleHash,
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+const lifecyclePath = join(home, 'skills', 'lifecycle-package', 'SKILL.md')
+result = await call('POST', '/mcp-skills/action', { action: 'skill-rename', id: lifecyclePath, name: 'lifecycle-renamed' })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+const lifecycleRenamed = join(home, 'skills', 'lifecycle-renamed')
+assert.equal(await readFile(join(lifecycleRenamed, 'references/guide.md'), 'utf8'), '# Guide\n')
+assert.equal(await readFile(join(lifecycleRenamed, 'scripts/run.sh'), 'utf8'), '#!/bin/sh\nprintf lifecycle\n')
+await assert.rejects(stat(join(home, 'skills', 'lifecycle-package')), { code: 'ENOENT' })
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-duplicate', id: join(lifecycleRenamed, 'SKILL.md'), name: 'lifecycle-copy',
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+const lifecycleCopy = join(home, 'skills', 'lifecycle-copy')
+assert.equal(await readFile(join(lifecycleCopy, 'references/guide.md'), 'utf8'), '# Guide\n')
+assert.equal(await readFile(join(lifecycleCopy, 'scripts/run.sh'), 'utf8'), '#!/bin/sh\nprintf lifecycle\n')
+result = await call('POST', '/mcp-skills/action', { action: 'skill-delete', id: join(lifecycleCopy, 'SKILL.md') })
+assert.equal(result.status, 200, JSON.stringify(result.json))
+await assert.rejects(stat(lifecycleCopy), { code: 'ENOENT' })
+console.log('25b complete Skill lifecycle preserves companion files across rename/copy/delete ok')
+
+// 25c. UTF-8 byte limits are enforced for scanned Skills and generated bodies.
+const oversizedUnicodePath = join(home, 'skills', 'oversized-unicode.md')
+await writeFile(oversizedUnicodePath, `---\nname: oversized-unicode\ndescription: oversized\n---\n${'汉'.repeat(180000)}`)
+result = await call('GET', '/mcp-skills/state')
+assert.match(result.json.skills.find(skill => skill.path === oversizedUnicodePath)?.error ?? '', /file exceeds/)
+await rm(oversizedUnicodePath, { force: true })
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-create', root: 'user-dsh', name: 'oversized-body', description: 'oversized', body: '汉'.repeat(100000), model: true, user: true,
+})
+assert.equal(result.status, 409)
+console.log('25c UTF-8 byte limits for scanned Skills and generated bodies ok')
+
+if (process.platform === 'darwin') {
+  for (const files of [
+    [packageFile('case-package/SKILL.md', lifecycleContent.replace('lifecycle-package', 'case-package')), packageFile('case-package/A.txt', 'upper'), packageFile('case-package/a.txt', 'lower')],
+    [packageFile('unicode-package/SKILL.md', lifecycleContent.replace('lifecycle-package', 'unicode-package')), packageFile('unicode-package/é.txt', 'nfc'), packageFile('unicode-package/e\u0301.txt', 'nfd')],
+  ]) {
+    result = await call('POST', '/mcp-skills/action', { action: 'skill-package-import-preview', files })
+    assert.equal(result.status, 409, JSON.stringify(result.json))
+  }
+  console.log('25d macOS package collision checks ok')
+}
+
+if (process.platform === 'win32') {
+  const windowsReservedFiles = [packageFile('con/SKILL.md', '---\nname: con\ndescription: reserved\n---\n')]
+  result = await call('POST', '/mcp-skills/action', { action: 'skill-package-import-preview', files: windowsReservedFiles })
+  assert.equal(result.status, 409, JSON.stringify(result.json))
+  result = await call('POST', '/mcp-skills/action', {
+    action: 'skill-create', root: 'user-dsh', name: 'con', description: 'reserved', body: '', model: true, user: true,
+  })
+  assert.equal(result.status, 409)
+  console.log('25e Windows reserved Skill names rejected ok')
+}
+
+// 26. repeated root ids still point to the exact selected custom root
+const customRoots = [join(home, 'custom-a'), join(home, 'custom-b')]
+const customRoutes = []
+const customCtx = {
+  ...ctx,
+  inject(services, cb) { cb({ effect(fn) { fn(); return () => {} }, webServer: { register(def) { customRoutes.push(def); return () => {} } } }) },
+}
+const customPlugin = await import(PLUGIN + '?t=' + Date.now())
+customPlugin.apply(customCtx, { dshHome: home, agentsHome: join(home, 'agents'), projectRoot: home, skillRoots: customRoots })
+const customStateRoute = customRoutes.find(route => route.path === '/mcp-skills/state')
+const customActionRoute = customRoutes.find(route => route.path === '/mcp-skills/action')
+async function callCustom(route, method, path, body) {
+  const req = { method, url: path, headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { if (body !== undefined) yield Buffer.from(JSON.stringify(body)) } }
+  const res = { statusCode: 0, headers: {}, payload: '', setHeader(k, v) { this.headers[k] = v }, end(payload) { this.payload = payload ?? '' } }
+  await route.handler(req, res)
+  return { status: res.statusCode, json: res.payload ? JSON.parse(res.payload) : null }
+}
+const customState = await callCustom(customStateRoute, 'GET', '/mcp-skills/state')
+const customRootRows = customState.json.roots.filter(root => root.id === 'custom')
+assert.equal(customRootRows.length, 2)
+assert.notEqual(customRootRows[0].key, customRootRows[1].key)
+result = await callCustom(customActionRoute, 'POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: customRootRows[1].key,
+  content: importSkill.replace('portable-sample', 'custom-root-proof'), contentHash: createHashForTest(importSkill.replace('portable-sample', 'custom-root-proof')),
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.importedSkill.path, join(customRoots[1], 'custom-root-proof', 'SKILL.md'))
+console.log('26 repeated root ids import into the selected root ok')
+
+// Workspace registry projects expose repeated project-dsh ids with distinct root keys.
+const projectA = join(home, 'projects', 'project-a')
+const projectB = join(home, 'projects', 'project-b')
+await mkdir(projectA, { recursive: true })
+await mkdir(projectB, { recursive: true })
+const projectRoutes = []
+const projectCtx = {
+  ...ctx,
+  inject(services, cb) { cb({ effect(fn) { fn(); return () => {} }, webServer: { register(def) { projectRoutes.push(def); return () => {} } } }) },
+  get(name) {
+    if (name === 'workspaceRegistry') return { list: () => [{ path: projectA }, { path: projectB }] }
+    return ctx.get(name)
+  },
+}
+const projectPlugin = await import(PLUGIN + '?t=' + Date.now())
+projectPlugin.apply(projectCtx, { dshHome: home, agentsHome: join(home, 'agents'), projectRoot: home, skillRoots: [] })
+const projectState = await callCustom(projectRoutes.find(route => route.path === '/mcp-skills/state'), 'GET', '/mcp-skills/state')
+const projectRoots = projectState.json.roots.filter(root => root.id === 'project-dsh')
+assert.equal(projectRoots.length, 2)
+assert.notEqual(projectRoots[0].key, projectRoots[1].key)
+const selectedProjectRoot = projectRoots.find(root => root.path === join(projectB, '.dsh', 'skills'))
+assert.ok(selectedProjectRoot, 'the second project root appears in the workspace state')
+const projectContent = importSkill.replace('portable-sample', 'selected-project-proof')
+const projectAction = await callCustom(projectRoutes.find(route => route.path === '/mcp-skills/action'), 'POST', '/mcp-skills/action', {
+  action: 'skill-import', rootKey: selectedProjectRoot.key,
+  content: projectContent, contentHash: createHashForTest(projectContent),
+})
+assert.equal(projectAction.status, 200, JSON.stringify(projectAction.json))
+assert.equal(projectAction.json.importedSkill.path, join(projectB, '.dsh', 'skills', 'selected-project-proof', 'SKILL.md'))
+assert.equal(await readFile(projectAction.json.importedSkill.path, 'utf8'), projectContent)
+console.log('27 repeated project-dsh ids import into the selected workspace ok')
 
 console.log('\nALL HOST TESTS PASSED')
