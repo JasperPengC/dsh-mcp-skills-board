@@ -1,18 +1,18 @@
 # DSH 最新兼容声明与 README 更新
 
 **状态** 已实现并验收
-**日期** 2026-12-27
+**日期** 2026-12-28
 
 ## 目标
 
 - 分开记录 DSH 官网默认安装器、npm 默认标签和 alpha 标签指向的运行时版本。
-- 让插件 peer range 覆盖默认安装器 / npm `latest` 的 `0.3.0-rc.5`、npm `next` 的 `0.4.0-rc.1` 和 npm `alpha` 的 `0.4.0-alpha.3`。
+- 让插件 peer range 覆盖默认安装器、GitHub 最新预发布与 npm `latest`、`next` 当前指向的 `0.4.0-rc.1`，以及 npm `alpha` 的 `0.4.0-alpha.3`。
 - 重整中英文 README 的安装、功能、兼容、安全、排障和开发信息，并保持两份说明一致。
 - 在隔离 DSH_HOME 中验证 npm `next` 的 `0.4.0-rc.1` 与 npm `alpha` 的 `0.4.0-alpha.3` 运行时，覆盖插件加载与 Skill 导入流程。
 
 ## 版本核对
 
-核对日期为 2026-12-27。
+核对日期为 2026-12-28。
 
 | 来源 | 核对结果 |
 | --- | --- |
@@ -20,13 +20,13 @@
 | `@deepseek-ai/dsh@0.4.0-rc.1` | npm 已发布，`next` 标签指向此版本 |
 | DeepSeek Harness GitHub 上一条 alpha release | `0.4.0-alpha.3`，发布于 2026-12-26 16:13:57 UTC |
 | DeepSeek macOS ARM64 与 Windows x64 默认下载地址 | 响应文件名均为 `0.4.0-rc.1`，最后修改时间为 2026-12-26 17:00:53 UTC 和 16:43:48 UTC |
-| npm `latest` | `0.3.0-rc.5` |
+| npm `latest` | `0.4.0-rc.1` |
 | npm `next` | `0.4.0-rc.1` |
 | npm `alpha` | `0.4.0-alpha.3` |
 | `@deepseek-ai/dsh@0.4.0-alpha.3` 的 Node engines | `^24.22.3 || >=26.13.1` |
 | `@deepseek-ai/dsh@0.4.0-rc.1` 的 Node engines | `^24.22.3 || >=26.13.1` |
 
-核对方式为读取 DeepSeek Harness 官方 GitHub Releases API，对两个官网默认下载地址发送 HEAD 请求并读取 `content-disposition` 文件名，再运行 `npm view @deepseek-ai/dsh dist-tags --json` 和 `npm view @deepseek-ai/dsh@0.4.0-rc.1 version engines`。检查时官网默认下载地址已切换到 `0.4.0-rc.1`。GitHub 最新预发布没有上传二进制附件，但同版本 npm 包已发布，因此本轮使用 npm 包完成隔离 profile 验收。
+核对方式为读取 DeepSeek Harness 官方 GitHub Releases API，对两个官网默认下载地址发送 HEAD 请求并读取 `content-disposition` 文件名，再运行 `npm view @deepseek-ai/dsh dist-tags --json`、`npm view @deepseek-ai/dsh@next version engines`、`npm view @deepseek-ai/dsh@alpha version engines` 和 `npm view dsh-mcp-skills-board dist-tags version --json`。截至 2026-12-28，官网默认下载地址、GitHub 最新预发布和 npm `latest`、`next` 均指向 `0.4.0-rc.1`，npm `alpha` 指向 `0.4.0-alpha.3`。GitHub 最新预发布没有上传二进制附件，但同版本 npm 包已发布，因此本轮使用 npm 包完成隔离 profile 验收。
 
 ## 兼容声明
 
@@ -42,11 +42,11 @@ README 把版本声明和实测结果分栏展示。`0.2.x` 范围与 `0.4.0-alp
 
 ## README 内容
 
-- 双语快速安装命令和兼容版本表。
-- 本地 Skill 导入步骤、文件限制和仅复制 `SKILL.md` 的行为。
-- MCP 与 Skill 配置路径、环境变量引用和 OAuth 支持边界。
-- 常见 profile / pnpm 问题的排查信息，以及测试和开发入口。
-- npm `next` 运行时包的 Node engines 要求，避免把 DSH 包自身的运行要求误认为插件的 Node 要求。
+- 中英文 README 按产品简介、快速开始、功能、任务指南、兼容性、安全、FAQ、开发与许可证组织，并保持章节顺序一致。
+- README 首屏提供产品定位、语言入口、章节导航和真实界面截图；功能摘要与 MCP / Skills 任务指南分别说明能力和操作路径。
+- 兼容说明区分 npm 已发布版 `0.3.5` 与当前分支，列出 DSH 发布渠道、验证结果、peer range 和 Node.js 要求。
+- 本地 Skill 单文件与完整 Skill 包导入步骤、目录导入限制、伴随文件和二进制保留规则，以及 MCP 与 Skill 数据路径、环境变量引用和 OAuth 支持边界。
+- 常见 profile / pnpm 问题排查信息，以及测试、打包和开发入口。
 
 ## 验收记录
 
@@ -54,7 +54,7 @@ README 把版本声明和实测结果分栏展示。`0.2.x` 范围与 `0.4.0-alp
 
 - `npm test` 通过，host、preset、panel layout 三组测试全部通过。
 - peer range semver 边界检查通过。接受 `0.2.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.5`、`0.4.0-alpha.2`、`0.4.0-alpha.3` 和 `0.4.0-rc.1`，拒绝 `0.3.0-rc.2`、稳定版 `0.3.0`、`0.4.0-alpha.1`、`0.4.0-alpha.4` 和 `0.4.0-rc.2`。
-- `npm pack --dry-run` 通过，打包清单为 17 个文件。
+- `npm pack --dry-run` 通过，打包清单为 19 个文件。
 - `git diff --check` 通过。
 
 ### npm `alpha` / DSH `0.4.0-alpha.3`

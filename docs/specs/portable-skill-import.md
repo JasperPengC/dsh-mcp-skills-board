@@ -84,11 +84,11 @@ Agent Skill 可以包含 `SKILL.md` 以外的 `scripts/`、`references/`、`asse
 
 交付边界和真实宿主验收记录见 [`../superpowers/plans/2026-12-26-portable-skill-import.md`](../superpowers/plans/2026-12-26-portable-skill-import.md)。本轮只处理一个 `SKILL.md`，不把静态预览表述成安全审计。
 
-### 迭代 2，完整 Skill 目录的可审阅导入与导出
+### 迭代 2 已完成，完整 Skill 目录导入
 
-**目标**是让用户能在不丢失 `scripts/`、`references/` 和 `assets/` 的情况下搬运完整 Skill，并在写入前看见将复制的路径和文件。
+支持选择含唯一根级 `SKILL.md` 的目录，并在写入前预览文件清单、文件数、总大小和包摘要。导入保留 `scripts/`、`references/`、`assets/` 等相对路径，二进制文件按原始字节写入。限制为最多 256 个文件、单文件不超过 2 MiB、总大小不超过 8 MiB；拒绝不安全路径、符号链接逃逸、摘要不一致和已有目标目录。
 
-验收门槛包括拒绝路径穿越和符号链接逃逸、限制文件数量与总大小、拒绝覆盖已有 Skill、取消时磁盘不变、导入后逐文件校验哈希。导出后重新导入应保留相对资源路径和文件字节。UI 验收须在隔离 DSH profile 中完成。
+隔离 DSH profile UI 验收已导入含 `SKILL.md`、`scripts/`、`references/` 与二进制 `assets/icon.bin` 的测试包，界面导入成功，文件内容和二进制字节复核一致。取消不会落盘，清理测试技能并刷新后列表恢复到原有 14 项。该迭代覆盖目录导入，不包含完整 Skill 包导出。
 
 ### 迭代 3，来源与版本变更提示
 
