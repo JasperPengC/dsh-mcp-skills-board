@@ -302,6 +302,27 @@ const codexConfig = JSON.parse(await readFile(join(home, 'mcp-skills.json'), 'ut
 assert.equal(codexConfig.servers.find(server => server.name === 'codex_demo')?.cwd, 'C:\\Users\\alice\\codex-workspace')
 console.log('17 codex toml import ok')
 
+// 17a. argv entries are preserved exactly: an empty entry and entries with
+// leading/trailing spaces survive import, the sidecar and the patch block.
+result = await call('POST', '/mcp-skills/action', {
+  action: 'mcp-import',
+  text: JSON.stringify({ mcpServers: {
+    argv_exact: { command: 'node', args: ['--label=', '', ' padded ', '  '] },
+  } }),
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.deepEqual(result.json.importResult.added, ['argv_exact'])
+const argvConfig = JSON.parse(await readFile(join(home, 'mcp-skills.json'), 'utf8'))
+assert.deepEqual(
+  argvConfig.servers.find(server => server.name === 'argv_exact')?.args,
+  ['--label=', '', ' padded ', '  '],
+)
+patch = await readFile(patchPath, 'utf8')
+const renderedArgs = ['- "--label="', '- ""', '- " padded "', '- "  "'].map(entry => patch.indexOf(entry))
+assert.ok(renderedArgs.every(index => index >= 0), 'every argv entry is rendered unchanged in the patch block')
+assert.deepEqual(renderedArgs, [...renderedArgs].sort((left, right) => left - right), 'argv order is preserved')
+console.log('17a argv entries preserved exactly ok')
+
 // 18. export snapshot
 result = await call('POST', '/mcp-skills/action', { action: 'mcp-export' })
 assert.equal(result.status, 200)
