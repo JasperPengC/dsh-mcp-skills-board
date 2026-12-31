@@ -25,7 +25,7 @@
 ## Quick start
 
 > [!NOTE]
-> This README describes the current development branch. The plugin marketplace and DSH CLI currently install the published npm version **0.3.5**, with a DSH peer range of `>=0.2.0-rc.2 <0.3.0`. Compatibility declarations for DSH `0.3.0-rc.3` and later prereleases below `0.3.0`, plus `0.4.0-alpha.2`, `0.4.0-alpha.3`, and `0.4.0-rc.1`, along with local Skill import, are part of this branch and remain unreleased. To test these runtimes, follow the [local setup instructions](#local-development-and-contributing).
+> This README describes the current release branch. npm and the plugin marketplace currently install `0.5.0`. The plugin declares `engines.dsh: >=0.4.0-rc.1`, so later DSH prereleases and patch releases are not blocked by an exact-version allowlist. New runtimes still go through the local acceptance matrix.
 
 ### Install from the plugin marketplace
 
@@ -110,21 +110,22 @@ Browser directory pickers cannot reliably provide symlinks or original Unix perm
 
 ## Compatibility
 
-These results apply to the **current development branch**. Version numbers refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app versions may differ. Version sources were checked on **December 28, 2026**.
+These results apply to the **current release branch**. Version numbers refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app versions may differ. Version sources were checked on **December 30, 2026**.
 
-- **`0.4.0-rc.1`** — Official default installers, latest GitHub prerelease, and npm `latest` and `next`. Isolated UI acceptance passed.
-- **`0.4.0-alpha.3`** — npm `alpha`. Isolated UI acceptance passed.
+- **`0.4.0-rc.2`** — Local build installation and bundle composition acceptance passed.
+- **`0.4.0-rc.1`** — Isolated UI acceptance passed.
+- **`0.4.0-alpha.3`** — Isolated UI acceptance passed.
 
-The official macOS ARM64 and Windows x64 installer URLs were checked. Isolated UI acceptance used the npm runtime packages. The desktop installers were not run during these checks. Historical versions and the complete peer range are listed below.
+The plugin uses an open lower bound of `>=0.4.0-rc.1`, so later `0.4.x` prereleases and releases enter installation checks automatically. Each new DSH runtime still requires local install, composition, and UI regression.
 
 <details>
 <summary>Historical versions, complete peer range, and Node.js requirements</summary>
 
-`0.3.0-rc.3` and `0.3.0-rc.5` previously passed isolated UI acceptance. Compatibility declarations for `>=0.2.0-rc.2 <0.3.0` and `0.4.0-alpha.2` are retained. These versions were not retested release by release this round.
+`0.3.0-rc.3` and `0.3.0-rc.5` previously passed isolated UI acceptance. The old `0.2` / `0.3` compatibility declarations were removed when the supported line moved to `0.4`. These older runtimes were not retested this round.
 
-The current `@deepseek-ai/dsh` peer range is `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`. Later `0.4` prereleases require explicit inclusion. SemVer requires a separate range for `0.3.0` prereleases because `>=0.2.0-rc.2 <0.3.0` does not automatically accept them. This is why the range starting at `0.3.0-rc.3` is declared separately.
+The current compatibility declaration is `engines.dsh: >=0.4.0-rc.1`, while `peerDependencies` remains `*`. DSH prioritizes `engines.dsh` for compatibility checks. This also avoids npm SemVer blocking prereleases from a later minor line. DSH still checks the range during startup and profile recomposition, so an open range does not skip validation.
 
-Both `@deepseek-ai/dsh@0.4.0-alpha.3` and `0.4.0-rc.1` declare Node.js `^24.22.3 || >=26.13.1`. Isolated acceptance in this iteration used Node `24.22.3`. The rc.1 UI check used the npm runtime package at the same version.
+`@deepseek-ai/dsh@0.4.0-alpha.3`, `0.4.0-rc.1`, and `0.4.0-rc.2` declare Node.js `^24.22.3 || >=26.13.1`. This iteration used Node `24.22.3`.
 
 The plugin itself declares Node.js `>=22.19`. Your runtime must also satisfy the requirements of the selected DSH version.
 
@@ -145,7 +146,7 @@ Version sources include the [official desktop download page](https://www.deepsee
 <details>
 <summary>Why is Import Skill missing, or why does installation report incompatibility with a newer DSH version?</summary>
 
-The current npm release is `0.3.5`. Local Skill import and the newer peer range are unreleased. Check the changelog or follow the instructions below to link this branch into an isolated profile. The compatibility results for this branch apply to its current code. The published package retains its own compatibility declaration.
+If installation reports an incompatible DSH, check the DSH and Node.js versions against the requirements above. The current package uses an open minimum version and still rejects runtimes below `0.4.0-rc.1`. New DSH runtimes must pass local installation and UI regression before they are added to the release notes.
 
 </details>
 

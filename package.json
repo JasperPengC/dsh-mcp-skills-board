@@ -1,6 +1,6 @@
 {
   "name": "dsh-mcp-skills-board",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Codex-style MCP & Skills board for DeepSeek Harness: a sidebar panel plus a Plugins-page bundle section, with search, status lights, per-row switches and an Add-server form.",
   "type": "module",
   "main": "lib/index.js",
@@ -49,10 +49,11 @@
     "url": "https://github.com/JasperPengC/dsh-mcp-skills-board/issues"
   },
   "engines": {
-    "node": ">=22.19"
+    "node": ">=22.19",
+    "dsh": ">=0.4.0-rc.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1"
+    "@deepseek-ai/dsh": "*"
   },
   "dsh": {
     "bundle": {

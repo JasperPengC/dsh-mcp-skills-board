@@ -23,7 +23,7 @@
 ## 快速开始
 
 > [!NOTE]
-> 本 README 对应当前开发分支。插件市场和 DSH CLI 当前安装 npm 发布版 **0.3.5**，其 DSH peer range 为 `>=0.2.0-rc.2 <0.3.0`。对 DSH `0.3.0-rc.3` 及之后、但低于 `0.3.0` 的 prerelease，以及 `0.4.0-alpha.2`、`0.4.0-alpha.3`、`0.4.0-rc.1` 的兼容声明和本地 Skill 导入，属于尚未发布的当前分支。使用这些运行时请按[本地接入方式](#本地开发与贡献)验证。
+> 本 README 对应当前发布分支。npm 和插件市场当前安装 `0.5.0`。插件以 `engines.dsh: >=0.4.0-rc.1` 声明最低兼容运行时，后续 DSH 版本不会因为新增的 prerelease 或 patch 版本被版本白名单拦截。新版运行时仍会通过本地验收矩阵验证。
 
 ### 从插件市场安装
 
@@ -108,21 +108,22 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 ## 兼容性
 
-以下结果对应**当前开发分支**，版本号指 DSH Harness 运行时 `@deepseek-ai/dsh`，桌面应用版本可能不同。版本来源核对于 **2026-12-28**。
+以下结果对应**当前发布分支**，版本号指 DSH Harness 运行时 `@deepseek-ai/dsh`，桌面应用版本可能不同。版本来源核对于 **2026-12-30**。
 
-- **`0.4.0-rc.1`** — 官网默认安装器、GitHub 最新预发布、npm `latest` 与 `next`。隔离 UI 验收通过。
-- **`0.4.0-alpha.3`** — npm `alpha`。隔离 UI 验收通过。
+- **`0.4.0-rc.2`** — 本地构建安装与插件组合验收通过。
+- **`0.4.0-rc.1`** — 隔离 UI 验收通过。
+- **`0.4.0-alpha.3`** — 隔离 UI 验收通过。
 
-官网安装器已核对 macOS ARM64 与 Windows x64 下载地址。隔离 UI 验证使用 npm 运行时包，未运行这些桌面安装器。历史版本与完整 peer range 见下方说明。
+插件使用开放下限 `>=0.4.0-rc.1`，因此 `0.4.x` 的后续 prerelease 和正式版本会进入安装检查。每次 DSH 更新仍需通过本地安装、组合和 UI 回归。
 
 <details>
 <summary>历史版本、完整 peer range 与 Node.js 要求</summary>
 
-`0.3.0-rc.3` 和 `0.3.0-rc.5` 此前通过隔离 UI 验收。`>=0.2.0-rc.2 <0.3.0` 范围与 `0.4.0-alpha.2` 保留兼容声明，本轮未逐版本重测。
+`0.3.0-rc.3` 和 `0.3.0-rc.5` 此前通过隔离 UI 验收。旧版 `0.2` / `0.3` 的兼容声明已在 `0.4` 起始线调整时移除，本轮未对这些旧运行时复测。
 
-当前 `@deepseek-ai/dsh` peer range 为 `>=0.2.0-rc.2 <0.3.0 || >=0.3.0-rc.3 <0.3.0 || 0.4.0-alpha.2 || 0.4.0-alpha.3 || 0.4.0-rc.1`。后续 `0.4` prerelease 不会自动纳入。SemVer 不会通过 `>=0.2.0-rc.2 <0.3.0` 自动接受 `0.3.0` prerelease，因此 `0.3.0-rc.3` 起始范围单独声明。
+当前兼容声明为 `engines.dsh: >=0.4.0-rc.1`，`peerDependencies` 保持为 `*`，由 DSH 优先读取 `engines.dsh` 执行版本检查。这样 npm 安装解析不会因 SemVer 对跨版本 prerelease 的默认规则再次阻断更新。DSH 仍会在启动和 profile 重组时执行兼容性检查，因此开放范围不等于跳过验收。
 
-`@deepseek-ai/dsh@0.4.0-alpha.3` 和 `0.4.0-rc.1` 均声明 Node.js `^24.22.3 || >=26.13.1`。本轮隔离验收使用 Node `24.22.3`。rc.1 UI 验收使用 npm 上的同版本运行时包。
+`@deepseek-ai/dsh@0.4.0-alpha.3`、`0.4.0-rc.1` 和 `0.4.0-rc.2` 均声明 Node.js `^24.22.3 || >=26.13.1`。本轮验收使用 Node `24.22.3`。
 
 插件自身声明 Node.js `>=22.19`，实际运行还须满足所选 DSH 版本的要求。
 
@@ -143,7 +144,7 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 <details>
 <summary>为什么安装后没有「导入 Skill」或提示新版 DSH 不兼容？</summary>
 
-npm 当前发布的是 `0.3.5`，本地 Skill 导入与新版 peer range 尚未发布。可以查看更新记录，或按下方方式在隔离 profile 中接入当前分支。不要把当前分支的验收结果视为已发布包的兼容声明。
+如果安装器提示 DSH 不兼容，先确认 DSH 版本和 Node.js 版本满足上方要求。当前包使用开放的最低版本声明，仍会拒绝低于 `0.4.0-rc.1` 的运行时。新版 DSH 需要通过本地安装和 UI 回归后再纳入发布记录。
 
 </details>
 
