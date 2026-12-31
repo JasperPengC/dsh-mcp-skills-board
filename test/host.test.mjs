@@ -713,4 +713,25 @@ assert.equal(projectAction.json.importedSkill.path, join(projectB, '.dsh', 'skil
 assert.equal(await readFile(projectAction.json.importedSkill.path, 'utf8'), projectContent)
 console.log('27 repeated project-dsh ids import into the selected workspace ok')
 
+// Startup-only profiles should report restart only after a managed MCP patch write.
+await writeFile(join(profileDir, 'package.json'), JSON.stringify({ name: 'p', dsh: { profile: { bundles: ['dsh-mcp-skills-board'], patchReload: 'startup' } } }))
+result = await call('POST', '/mcp-skills/action', {
+  action: 'skill-create', root: 'user-dsh', name: 'startup-profile-skill', description: 'A synthetic Skill', body: 'Demo content.', model: true, user: true,
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(Object.hasOwn(result.json, 'applied'), false, 'Skill writes must not report MCP patch reload state')
+result = await call('POST', '/mcp-skills/action', {
+  action: 'mcp-save',
+  server: { name: 'startup-demo', transport: 'stdio', enabled: true, command: 'node', args: [], env: {}, cwd: '', url: '', headers: {}, toolCallTimeoutMs: 60000 },
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.applied, 'restart', 'MCP patch writes need a restart on startup-only profiles')
+result = await call('POST', '/mcp-skills/action', {
+  action: 'mcp-import', text: JSON.stringify({ mcpServers: { 'startup-demo': { command: 'node' } } }), format: 'json',
+})
+assert.equal(result.status, 200, JSON.stringify(result.json))
+assert.equal(result.json.importResult.skipped[0]?.name, 'startup-demo')
+assert.equal(Object.hasOwn(result.json, 'applied'), false, 'no-op MCP imports must not report a patch reload')
+console.log('28 restart notice is limited to MCP patch changes ok')
+
 console.log('\nALL HOST TESTS PASSED')

@@ -18,12 +18,17 @@
 
 **dsh-mcp-skills-board** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的第三方插件。通过侧栏面板或插件页配置区，接入 MCP 服务、复用已有配置、整理本机技能，并分别设置技能的模型调用与手动调用权限。
 
-![按来源分组的 Skills 列表，包含搜索与调用方式开关](assets/readme-skills.png)
+截图使用隔离测试环境中的合成演示项，没有读取个人 Skill 或 MCP 配置。浅色和深色截图会根据系统主题自动切换。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-skills-dark.png">
+  <img src="assets/readme-skills-light.png" alt="按来源分组的 Skills 卡片列表，包含搜索与调用方式开关">
+</picture>
 
 ## 快速开始
 
 > [!NOTE]
-> 本 README 对应当前发布分支。npm 和插件市场当前安装 `0.5.0`。插件以 `engines.dsh: >=0.4.0-rc.1` 声明最低兼容运行时，后续 DSH 版本不会因为新增的 prerelease 或 patch 版本被版本白名单拦截。新版运行时仍会通过本地验收矩阵验证。
+> 本 README 描述当前源码版本已实现的功能。npm 当前版本为 `0.5.1`，插件市场的可用版本以 DSH 页面显示为准。插件声明 `engines.dsh: >=0.4.0-rc.1` 作为最低兼容版本。
 
 ### 从插件市场安装
 
@@ -46,6 +51,7 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 - **配置迁移** — 导入 Codex `config.toml`、Claude / Cursor `mcpServers` JSON，导出本插件托管的服务定义。
 - **配置编辑** — 在表单与 JSON 间切换，使用 filesystem、GitHub、fetch、git、SQLite、Brave Search 模板，通过 `@env:NAME` 引用环境变量。
 - **Skills 管理** — 按项目、用户、自定义根与预设来源浏览技能，在可写根中新建、编辑和整理文件。
+- **完整 Skill 包** — 导入整个技能目录，保留 `scripts/`、`references/`、`assets/` 等相对路径和二进制文件。
 - **调用控制** — 分别设置模型与用户调用，支持启用、仅手动、仅模型、关闭四种状态。
 - **快速查找** — 搜索名称、描述、命令或路径，按 `/` 聚焦搜索。界面支持中英文并跟随 DSH 主题。
 
@@ -74,7 +80,10 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 模板用于填入常见启动配置，仍需本机具备对应命令、依赖和授权。`@env:NAME` 也适用于 stdio 服务的 env 值。DSH 需要能读取对应的环境变量。MCP 状态取自 DSH 的加载状态与工具注册信息，配置生效时机取决于 profile 的热重载设置。
 
-![MCP 服务列表，显示状态、工具数、导入导出与添加入口](assets/readme-mcp.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-mcp-dark.png">
+  <img src="assets/readme-mcp-light.png" alt="MCP 服务器列表，显示两个停用的 stdio 演示项和启停控制">
+</picture>
 
 ### 创建和整理 Skills
 
@@ -87,17 +96,30 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 <details>
 <summary>查看技能编辑与目录选择界面</summary>
 
-![Skill 详情与编辑](assets/screenshot-skill-detail.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-skill-detail-dark.png">
+  <img src="assets/screenshot-skill-detail-light.png" alt="Skill 详情弹窗，包含名称、路径、描述和 Markdown 正文">
+</picture>
 
-| 新建技能 | 选择技能根目录 |
-| --- | --- |
-| ![填写名称、描述、正文和调用方式](assets/screenshot-skill-create.png) | ![浏览并选择技能保存位置](assets/screenshot-folder-picker.png) |
+**新建技能**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-skill-create-dark.png">
+  <img src="assets/screenshot-skill-create-light.png" alt="新建 Skill 表单，含名称、保存位置、描述、正文和调用开关">
+</picture>
+
+**选择技能保存目录**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-folder-picker-dark.png">
+  <img src="assets/screenshot-folder-picker-light.png" alt="技能保存目录选择器，列出合成目录和快捷位置">
+</picture>
 
 </details>
 
-### 导入本地 Skill 与完整 Skill 包 · 待发布
+### 导入本地 Skill 与完整 Skill 包
 
-当前分支提供两种导入方式，都会先在写入前展示来源、解析字段、SHA-256 摘要和目标路径。
+插件支持两种导入方式，都会先在写入前展示来源、解析字段、SHA-256 摘要和目标路径。
 
 - **单文件导入**。在「技能」页选择「导入 Skill」，选取含 `name` 和 `description` frontmatter 的 UTF-8 `SKILL.md`，大小不超过 512 KiB。此模式只写入所选文件，伴随资源不会复制。
 - **完整包导入**。选择「导入 Skill 包」后选取一个目录。目录根部必须有且仅有一个 `SKILL.md`，`scripts/`、`references/`、`assets/` 等相对路径会保留，二进制文件按原始字节写入。
@@ -108,13 +130,14 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 ## 兼容性
 
-以下结果对应**当前发布分支**，版本号指 DSH Harness 运行时 `@deepseek-ai/dsh`，桌面应用版本可能不同。版本来源核对于 **2026-12-30**。
+以下结果对应**当前源码版本**的兼容性验收，版本号指 DSH Harness 运行时 `@deepseek-ai/dsh`，桌面应用版本可能不同。版本来源核对于 **2026-12-31**。截至该日，npm 的 `latest` 和 `next` 标签指向 `0.4.0-rc.2`，`alpha` 标签指向 `0.4.1-alpha.1`。
 
+- **`0.4.1-alpha.1`** — 本地构建安装后，Skills、MCP、详情、新建和目录选择界面验收通过。
 - **`0.4.0-rc.2`** — 本地构建安装与插件组合验收通过。
 - **`0.4.0-rc.1`** — 隔离 UI 验收通过。
 - **`0.4.0-alpha.3`** — 隔离 UI 验收通过。
 
-插件使用开放下限 `>=0.4.0-rc.1`，因此 `0.4.x` 的后续 prerelease 和正式版本会进入安装检查。每次 DSH 更新仍需通过本地安装、组合和 UI 回归。
+插件声明开放下限 `>=0.4.0-rc.1`，由 DSH 在安装、启动和 profile 重组时检查。该范围内的每个版本不会因此自动获得实测通过。上方逐项列出已经执行的验收版本与范围。
 
 <details>
 <summary>历史版本、完整 peer range 与 Node.js 要求</summary>
@@ -123,11 +146,11 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 
 当前兼容声明为 `engines.dsh: >=0.4.0-rc.1`，`peerDependencies` 保持为 `*`，由 DSH 优先读取 `engines.dsh` 执行版本检查。这样 npm 安装解析不会因 SemVer 对跨版本 prerelease 的默认规则再次阻断更新。DSH 仍会在启动和 profile 重组时执行兼容性检查，因此开放范围不等于跳过验收。
 
-`@deepseek-ai/dsh@0.4.0-alpha.3`、`0.4.0-rc.1` 和 `0.4.0-rc.2` 均声明 Node.js `^24.22.3 || >=26.13.1`。本轮验收使用 Node `24.22.3`。
+`@deepseek-ai/dsh@0.4.1-alpha.1`、`0.4.0-alpha.3`、`0.4.0-rc.1` 和 `0.4.0-rc.2` 均声明 Node.js `^24.22.3 || >=26.13.1`。本轮验收使用 Node `24.22.3`。
 
 插件自身声明 Node.js `>=22.19`，实际运行还须满足所选 DSH 版本的要求。
 
-版本来源见[官网桌面下载页](https://www.deepseek.com/download/)、[DSH 发布记录](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 和 [npm 包](https://www.npmjs.com/package/@deepseek-ai/dsh)。
+版本来源见[官网桌面下载页](https://www.deepseek.com/download/)、[DSH 发布记录](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.2) 和 [npm 包](https://www.npmjs.com/package/@deepseek-ai/dsh)。
 
 </details>
 
@@ -158,7 +181,19 @@ dsh plugin --profile desktop add dsh-mcp-skills-board
 <details>
 <summary>修改后是否需要重启 DSH？</summary>
 
-MCP 配置能否立即生效取决于 profile 的 patch 热重载设置。不支持热重载时，界面会提示下次启动生效。技能文件由宿主扫描，调用可用性还取决于当前会话与调用方式设置。
+保存 MCP 配置时，插件会更新自己的配置文件和 profile 的 `cordis.patch.yml`。`patchReload` 位于 `<DSH_HOME>/profiles/<profile>/package.json` 的 `dsh.profile` 中。设为 `"live"` 时由 DSH 热重载应用，未设置或设为 `"startup"` 时下次启动 DSH 才生效，界面会说明这一点。修改 `patchReload` 后需要重启一次 DSH。Skill 文件单独写入技能根，不会显示 MCP patch 的重启提示。
+
+```json
+{
+  "dsh": {
+    "profile": {
+      "patchReload": "live"
+    }
+  }
+}
+```
+
+热重载是否可用由当前 DSH profile 决定。Skill 文件由宿主扫描，调用可用性还取决于当前会话与调用方式设置。
 
 </details>
 

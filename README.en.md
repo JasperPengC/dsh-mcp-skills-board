@@ -18,14 +18,17 @@
 
 **dsh-mcp-skills-board** is a third-party plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Connect MCP servers, reuse existing configurations, organize local skills, and control model and manual invocation from the sidebar panel or the plugin's configuration section.
 
-![Skills grouped by source, with search and invocation controls](assets/readme-skills.png)
+Screenshots use synthetic demo entries from an isolated DSH profile. They contain no personal Skill or MCP configuration, and the image pairs follow the system color scheme. The UI shown is Chinese, and an English locale is available.
 
-*Screenshots show the Chinese interface. The plugin also supports English.*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-skills-dark.png">
+  <img src="assets/readme-skills-light.png" alt="Skills grouped by source, with search and invocation controls">
+</picture>
 
 ## Quick start
 
 > [!NOTE]
-> This README describes the current release branch. npm and the plugin marketplace currently install `0.5.0`. The plugin declares `engines.dsh: >=0.4.0-rc.1`, so later DSH prereleases and patch releases are not blocked by an exact-version allowlist. New runtimes still go through the local acceptance matrix.
+> This README describes features implemented in the current source revision. The npm package is currently `0.5.1`. Check DSH for the version currently available in its plugin marketplace. The plugin declares `engines.dsh: >=0.4.0-rc.1` as its minimum compatible version.
 
 ### Install from the plugin marketplace
 
@@ -48,6 +51,7 @@ Reopen DSH to use the plugin. For a Web deployment, replace `desktop` with `web`
 - **Configuration migration** — Import Codex `config.toml` or Claude / Cursor `mcpServers` JSON, and export server definitions managed by this plugin.
 - **Configuration editing** — Switch between Form and JSON, use filesystem, GitHub, fetch, git, SQLite, and Brave Search templates, and reference environment variables with `@env:NAME`.
 - **Skills management** — Browse project, user, custom-root, and preset skills, then create, edit, and organize files in writable roots.
+- **Complete Skill packages** — Import an entire Skill directory while preserving relative paths and binary files under `scripts/`, `references/`, `assets/`, and other folders.
 - **Invocation controls** — Set model and user invocation separately, with enabled, manual-only, model-only, and off states.
 - **Quick search** — Find names, descriptions, commands, or paths, press `/` to focus search, and use the Chinese or English interface that follows the DSH theme.
 
@@ -76,7 +80,10 @@ You can paste the following JSON into the import dialog. Replace the example URL
 
 Templates fill common launch settings. The corresponding commands, dependencies, and credentials still need to be available in your environment. `@env:NAME` also works in env values for stdio servers. DSH needs access to the corresponding environment variable. MCP status comes from DSH's loading state and registered tools. When configuration changes take effect depends on the profile's hot-reload settings.
 
-![MCP servers with status, tool counts, and import, export, and add controls](assets/readme-mcp.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-mcp-dark.png">
+  <img src="assets/readme-mcp-light.png" alt="MCP server list showing two disabled stdio demo entries and their enablement controls">
+</picture>
 
 ### Create and organize Skills
 
@@ -84,22 +91,33 @@ Templates fill common launch settings. The corresponding commands, dependencies,
 2. Choose **New skill**, enter a name, description, and Markdown body, then select a writable skill root and save.
 3. Set model and manual invocation separately. Use an existing skill's menu to rename, move, copy, or delete it. Directory-style Skills keep their `scripts/`, `references/`, `assets/`, and other companion files through these operations. Preset skills are read-only.
 
-Moving and copying operate on the skill's Markdown file. Companion directories such as `scripts/`, `references/`, and `assets/` need to be handled separately.
-
 <details>
 <summary>View the skill editor and folder picker</summary>
 
-![Skill details and editing](assets/screenshot-skill-detail.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-skill-detail-dark.png">
+  <img src="assets/screenshot-skill-detail-light.png" alt="Skill details dialog with its name, path, description, and Markdown body">
+</picture>
 
-| New skill | Choose a skill root |
-| --- | --- |
-| ![Enter a name, description, body, and invocation settings](assets/screenshot-skill-create.png) | ![Browse and select a skill location](assets/screenshot-folder-picker.png) |
+**New skill**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-skill-create-dark.png">
+  <img src="assets/screenshot-skill-create-light.png" alt="New Skill form with name, save location, description, body, and invocation controls">
+</picture>
+
+**Choose a skill location**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-folder-picker-dark.png">
+  <img src="assets/screenshot-folder-picker-light.png" alt="Skill folder picker showing synthetic folders and quick locations">
+</picture>
 
 </details>
 
-### Import a local Skill or complete Skill package · Unreleased
+### Import a local Skill or complete Skill package
 
-The current branch provides two import modes. Both show the source, parsed fields, SHA-256 digest, and destination before writing.
+The plugin provides two import modes. Both show the source, parsed fields, SHA-256 digest, and destination before writing.
 
 - **Single-file import**. On the **Skills** tab, choose **Import Skill** and select a UTF-8 `SKILL.md` with `name` and `description` frontmatter, up to 512 KiB. Only that file is written. Companion resources stay where they are.
 - **Complete package import**. Choose **Import Skill package** and select a directory. The directory must contain exactly one root-level `SKILL.md`. Relative paths under `scripts/`, `references/`, `assets/`, and other companion directories are preserved. Binary files are written byte-for-byte.
@@ -110,13 +128,14 @@ Browser directory pickers cannot reliably provide symlinks or original Unix perm
 
 ## Compatibility
 
-These results apply to the **current release branch**. Version numbers refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app versions may differ. Version sources were checked on **December 30, 2026**.
+These results cover compatibility acceptance for the **current source revision**. Version numbers refer to the DSH Harness runtime package `@deepseek-ai/dsh`. Desktop app versions may differ. Version sources were checked on **December 31, 2026**. On that date, npm's `latest` and `next` tags pointed to `0.4.0-rc.2`, and `alpha` pointed to `0.4.1-alpha.1`.
 
+- **`0.4.1-alpha.1`** — Plugin installation on a local build passed. The Skills, MCP, detail, creation, and folder-picker interfaces passed UI acceptance.
 - **`0.4.0-rc.2`** — Local build installation and bundle composition acceptance passed.
 - **`0.4.0-rc.1`** — Isolated UI acceptance passed.
 - **`0.4.0-alpha.3`** — Isolated UI acceptance passed.
 
-The plugin uses an open lower bound of `>=0.4.0-rc.1`, so later `0.4.x` prereleases and releases enter installation checks automatically. Each new DSH runtime still requires local install, composition, and UI regression.
+The plugin declares an open lower bound of `>=0.4.0-rc.1`, which DSH checks during installation, startup, and profile composition. A version in this range has not automatically passed runtime testing. The versions and acceptance coverage above list the runtimes checked so far.
 
 <details>
 <summary>Historical versions, complete peer range, and Node.js requirements</summary>
@@ -125,11 +144,11 @@ The plugin uses an open lower bound of `>=0.4.0-rc.1`, so later `0.4.x` prerelea
 
 The current compatibility declaration is `engines.dsh: >=0.4.0-rc.1`, while `peerDependencies` remains `*`. DSH prioritizes `engines.dsh` for compatibility checks. This also avoids npm SemVer blocking prereleases from a later minor line. DSH still checks the range during startup and profile recomposition, so an open range does not skip validation.
 
-`@deepseek-ai/dsh@0.4.0-alpha.3`, `0.4.0-rc.1`, and `0.4.0-rc.2` declare Node.js `^24.22.3 || >=26.13.1`. This iteration used Node `24.22.3`.
+`@deepseek-ai/dsh@0.4.1-alpha.1`, `0.4.0-alpha.3`, `0.4.0-rc.1`, and `0.4.0-rc.2` declare Node.js `^24.22.3 || >=26.13.1`. This iteration used Node `24.22.3`.
 
 The plugin itself declares Node.js `>=22.19`. Your runtime must also satisfy the requirements of the selected DSH version.
 
-Version sources include the [official desktop download page](https://www.deepseek.com/en/download/), the [DSH release](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1), and the [npm package](https://www.npmjs.com/package/@deepseek-ai/dsh).
+Version sources include the [official desktop download page](https://www.deepseek.com/en/download/), the [DSH release](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.2), and the [npm package](https://www.npmjs.com/package/@deepseek-ai/dsh).
 
 </details>
 
@@ -160,7 +179,19 @@ MCP servers declared in other configuration layers can be inspected and toggled 
 <details>
 <summary>Do I need to restart DSH after making changes?</summary>
 
-Whether MCP configuration changes take effect immediately depends on the profile's patch hot-reload settings. When hot reload is unavailable, the interface indicates that changes will take effect on the next launch. The host scans skill files. Their availability also depends on the current session and invocation settings.
+Saving MCP configuration updates the plugin's config file and the profile's `cordis.patch.yml`. `patchReload` lives under `dsh.profile` in `<DSH_HOME>/profiles/<profile>/package.json`. DSH hot reloads the patch when the value is `"live"`. If the field is unset or set to `"startup"`, the change takes effect on the next DSH launch and the interface says so. Restart DSH once after changing `patchReload`. Skill files are written separately and do not show the MCP patch restart notice.
+
+```json
+{
+  "dsh": {
+    "profile": {
+      "patchReload": "live"
+    }
+  }
+}
+```
+
+Hot reload availability depends on the DSH profile. The host scans Skill files, and their availability also depends on the current session and invocation settings.
 
 </details>
 
